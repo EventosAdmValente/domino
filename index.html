@@ -26,12 +26,12 @@
     --ivory-edge: #c9bb99;
     --pip-dark: #1b1d21;
     --pip-0: transparent;
-    --pip-1: #1e293b;
-    --pip-2: #1d4ed8;
-    --pip-3: #b91c1c;
-    --pip-4: #15803d;
-    --pip-5: #7e22ce;
-    --pip-6: #111827;
+    --pip-1: #0d9488; /* verde-azulado */
+    --pip-2: #2563eb; /* azul */
+    --pip-3: #dc2626; /* vermelho */
+    --pip-4: #16a34a; /* verde */
+    --pip-5: #9333ea; /* roxo */
+    --pip-6: #ea580c; /* laranja (diferente do 1) */
     --gold: #f5c542;
     --gold-glow: rgba(245, 197, 66, 0.55);
     --text-light: #f8f5ec;
@@ -629,11 +629,6 @@
     cursor: pointer;
     transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1.2), box-shadow 0.16s ease, opacity 0.16s ease;
   }
-  /* Buchas ficam na transversal (deitadas) */
-  .hand-tile.horizontal {
-    width: calc(var(--tw) * 2);
-    height: var(--tw);
-  }
   .hand-tile.playable {
     box-shadow:
       0 3px 0 #b8a883,
@@ -657,10 +652,11 @@
       0 0 22px var(--gold-glow),
       0 14px 24px rgba(0, 0, 0, 0.6);
   }
+  /* Peças sem jogada ficam um pouco mais suaves, mas sem escurecer: as cores continuam visíveis */
   .hand-tile.disabled {
-    opacity: 0.38;
+    opacity: 0.88;
     cursor: not-allowed;
-    filter: grayscale(0.45) saturate(0.6) brightness(0.9);
+    filter: saturate(0.98) brightness(1.03);
   }
 
   /* Toast */
@@ -799,6 +795,19 @@
     margin-bottom: 14px;
   }
   .rules-list strong { color: var(--ivory-top); }
+  .rules-credit {
+    flex-shrink: 0;
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(245, 197, 66, 0.4);
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.16), rgba(22, 163, 74, 0.12));
+    color: var(--text-light);
+    font-size: 0.84rem;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .rules-credit strong { color: var(--gold); font-weight: 800; }
 
   .btn-pill.install-btn {
     border-color: rgba(147, 197, 253, 0.5);
@@ -1520,7 +1529,7 @@
         <span id="empty-msg-sub">Escolha um modo acima ou clique abaixo para sortear quem começa.</span>
         <button type="button" class="btn-action btn-gold" id="btn-home-start">Iniciar partida (Sorteio)</button>
         <div class="home-extra" id="home-extra">
-          <button type="button" class="btn-action btn-invite" id="btn-invite">Convidar amigos</button>
+          <button type="button" class="btn-action btn-invite" id="btn-invite">Convidar/Aceitar convite</button>
           <div class="home-name-row">
             <label for="home-name-input">Seu nome</label>
             <input class="online-input" id="home-name-input" type="text" maxlength="14" placeholder="Ex: João" autocomplete="nickname" spellcheck="false">
@@ -1553,7 +1562,7 @@
 <div class="modal-backdrop" id="online-modal">
   <div class="modal">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <h2 style="margin-bottom:4px">Convidar amigos (online)</h2>
+      <h2 style="margin-bottom:4px">Convidar/Aceitar convite (online)</h2>
       <button class="btn-icon" id="online-close" aria-label="Fechar">×</button>
     </div>
 
@@ -1651,11 +1660,12 @@
       <li><strong>Modos:</strong> 2, 3 ou 4 jogadores individuais ou 2 duplas. No modo online você escolhe se completa lugares vazios com CPU e se ativa o tempo de 30s por jogada (quem estourar joga ou passa automaticamente).</li>
       <li><strong>CPU:</strong> use o botão <em>CPU</em> no topo para alternar entre Fácil, Médio e Difícil.</li>
       <li><strong>Histórico:</strong> o botão <em>Histórico</em> no painel da mão mostra todas as jogadas, compras e passes da rodada atual.</li>
-      <li><strong>Mão organizada:</strong> suas peças ficam agrupadas pelo maior número possível de peças com o mesmo número lado a lado, da menor para a maior, alinhadas pelo topo; as buchas (peças iguais, como 6|6) aparecem na transversal.</li>
+      <li><strong>Mão organizada:</strong> suas peças ficam agrupadas pelo maior número possível de peças com o mesmo número lado a lado, da menor para a maior, alinhadas pelo topo; as peças são giradas 180° quando necessário para os números iguais ficarem do mesmo lado. Na mão todas ficam na vertical (buchas inclusive); na mesa, as buchas (peças iguais, como 6|6) ficam sempre na transversal.</li>
       <li><strong>Seu nome:</strong> o nome digitado na tela inicial fica salvo neste dispositivo (navegador) e é usado nas salas online; você pode alterá-lo quando quiser.</li>
-      <li><strong>Online (até 4 pessoas):</strong> toque em <em>Convidar amigos</em> para criar uma sala e compartilhe o código (ou entre com um código). O anfitrião vê o código da sala no botão verde no topo e pode desconectar um jogador pelo botão <em>Desconectar</em>, deixando a vaga livre. Se um jogador cair sozinho, o jogo tenta reconectá-lo; se não for possível a tempo, a vaga é liberada para outra pessoa (ou para ele mesmo) entrar de novo. Se o anfitrião sair, a sala é transferida para outro jogador. Se o Wi-Fi bloquear a conexão entre celulares, teste no 4G/5G.</li>
+      <li><strong>Online (até 4 pessoas):</strong> toque em <em>Convidar/Aceitar convite</em> para criar uma sala e compartilhe o código (ou entre com um código). O anfitrião vê o código da sala no botão verde no topo e pode desconectar um jogador pelo botão <em>Desconectar</em>, deixando a vaga livre. Se um jogador cair sozinho, o jogo tenta reconectá-lo; se não for possível a tempo, a vaga é liberada para outra pessoa (ou para ele mesmo) entrar de novo. Se o anfitrião sair, a sala é transferida para outro jogador. Se o Wi-Fi bloquear a conexão entre celulares, teste no 4G/5G.</li>
       <li><strong>Instalar no celular:</strong> com o jogo hospedado em <code>https://</code>, use o botão <em>Instalar</em> ou o menu do navegador (<em>Adicionar à tela inicial</em>). Depois de instalado uma vez, o jogo abre offline.</li>
     </ul>
+    <div class="rules-credit">Desenvolvido por <strong>Marcos de Lima</strong></div>
     <div class="modal-footer">
       <button class="btn-action btn-gold" id="rules-close">Entendi</button>
     </div>
@@ -2642,6 +2652,34 @@
     openDrawModal();
   }
 
+  // Volta para a tela inicial (descarta a partida local em andamento)
+  function resetToHome() {
+    clearTimeout(cpuTimer);
+    clearTurnTimer();
+    roundModal.classList.remove('open');
+    drawModal.classList.remove('open');
+    lastDrawState = { open: false };
+    drawInProgress = false;
+    drawWinnerSeat = null;
+    board = [];
+    boneyard = [];
+    moveHistory = [];
+    consecutivePasses = 0;
+    selectedTileId = null;
+    lastPlayedTileId = null;
+    lastWinningTile = null;
+    roundActive = false;
+    roundResult = null;
+    roundModalOpen = false;
+    roundNumber = 1;
+    lastWinnerSeat = null;
+    matchInProgress = false;
+    setupPlayers(false, false);
+    store.progress = null;
+    persist();
+    renderAll();
+  }
+
   function startRound() {
     clearTimeout(cpuTimer);
     clearTurnTimer();
@@ -3469,6 +3507,31 @@
     return result;
   }
 
+  // Recebe a mão já ordenada e decide, para cada peça, se ela deve ser exibida
+  // invertida em 180° (trocando as metades) para que os números em comum fiquem
+  // do mesmo lado (em cima ou embaixo) das peças vizinhas.
+  function orientHandTiles(sortedHand) {
+    const out = [];
+    let prevTop = null;
+    let prevBottom = null;
+    sortedHand.forEach((tile) => {
+      const a = tile.a;
+      const b = tile.b;
+      let flip = false;
+      if (prevTop !== null && a !== b) {
+        const normalScore = (a === prevTop ? 1 : 0) + (b === prevBottom ? 1 : 0);
+        const flippedScore = (b === prevTop ? 1 : 0) + (a === prevBottom ? 1 : 0);
+        flip = flippedScore > normalScore;
+      }
+      const top = flip ? b : a;
+      const bottom = flip ? a : b;
+      out.push({ tile, top, bottom });
+      prevTop = top;
+      prevBottom = bottom;
+    });
+    return out;
+  }
+
   function makeMiniBtn(label, onClick, title) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -3542,9 +3605,10 @@
     }
     dockActions.appendChild(makeMiniBtn('Histórico', openHistory, 'Ver jogadas, compras e passes da rodada'));
 
-    // Peças da mão: sempre organizadas por número; buchas (peças iguais) na transversal
+    // Peças da mão: sempre organizadas por número e todas na vertical (buchas inclusive),
+    // com as peças invertidas em 180° quando necessário para alinhar os números em comum
     playerHandEl.innerHTML = '';
-    orderHandTiles(human.hand).forEach(tile => {
+    orientHandTiles(orderHandTiles(human.hand)).forEach(({ tile, top, bottom }) => {
       const sides = isHumanTurn ? getValidSides(tile) : [];
       const isPlayable = isHumanTurn && sides.length > 0;
       const isSelected = tile.id === selectedTileId;
@@ -3553,8 +3617,7 @@
       else if (isPlayable) extra += ' playable';
       else extra += ' disabled';
 
-      const orientation = tile.a === tile.b ? 'horizontal' : 'vertical';
-      const el = createTileEl(tile.a, tile.b, orientation, extra);
+      const el = createTileEl(top, bottom, 'vertical', extra);
       el.dataset.tileId = String(tile.id);
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `Peça ${tile.a} e ${tile.b}${isPlayable ? ' (jogável)' : ''}`);
@@ -3599,7 +3662,7 @@
         btnHomeStart.style.display = 'inline-flex';
         homeExtra.style.display = 'flex';
       } else {
-        emptyMsgSub.textContent = `Partida de ${ROUNDS_PER_MATCH} rodadas. Toque em "Iniciar partida" para sortear quem começa ou em "Convidar amigos" para jogar online.`;
+        emptyMsgSub.textContent = `Partida de ${ROUNDS_PER_MATCH} rodadas. Toque em "Iniciar partida" para sortear quem começa ou em "Convidar/Aceitar convite" para jogar online.`;
         btnHomeStart.textContent = 'Iniciar partida (Sorteio)';
         btnHomeStart.style.display = onlineRole === 'guest' ? 'none' : 'inline-flex';
         homeExtra.style.display = onlineRole === 'guest' ? 'none' : 'flex';
@@ -3935,7 +3998,7 @@
     onlineBtnLabel.textContent = connected ? (onlineRoomCode || 'Sala') : 'Sala';
     // Na tela inicial o botão de online é o "Convidar amigos"; o do topo só aparece quando há sala
     btnOnline.style.display = connected ? 'inline-flex' : 'none';
-    btnInvite.textContent = connected ? 'Ver sala / convidar amigos' : 'Convidar amigos';
+    btnInvite.textContent = connected ? 'Ver sala / convite' : 'Convidar/Aceitar convite';
     btnMode.disabled = connected;
     btnMode.style.opacity = connected ? '0.45' : '1';
     updateCpuBtnLabel();
@@ -5170,19 +5233,25 @@
   });
 
   btnNew.addEventListener('click', async () => {
-    if (onlineRole === 'guest') {
-      showToast('Apenas o anfitrião pode iniciar nova partida.');
+    if (onlineRole !== null) {
+      const ok = await askConfirm({
+        title: 'Sair da sala?',
+        desc: 'Você voltará para a tela inicial e sairá da sala online.',
+        okLabel: 'Sair'
+      });
+      if (!ok) return;
+      await leaveOnlineRoom(true);
       return;
     }
     if (hasMatchToLose()) {
       const ok = await askConfirm({
-        title: 'Novo jogo?',
-        desc: 'A partida atual será descartada e um novo sorteio será feito.',
-        okLabel: 'Novo jogo'
+        title: 'Voltar ao início?',
+        desc: 'A partida atual será descartada e você voltará para a tela inicial.',
+        okLabel: 'Voltar ao início'
       });
       if (!ok) return;
     }
-    startNewMatch();
+    resetToHome();
   });
 
   btnResetScore.addEventListener('click', async () => {
