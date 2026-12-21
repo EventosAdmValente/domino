@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f4c38">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f4c38'/%3E%3Crect x='34' y='16' width='60' height='96' rx='10' fill='%23fdfaf2' stroke='%23c9bb99' stroke-width='4'/%3E%3Cline x1='42' y1='64' x2='86' y2='64' stroke='%236b5b43' stroke-width='3'/%3E%3Ccircle cx='64' cy='40' r='7' fill='%231b1d21'/%3E%3Ccircle cx='50' cy='80' r='6' fill='%231b1d21'/%3E%3Ccircle cx='78' cy='80' r='6' fill='%231b1d21'/%3E%3Ccircle cx='50' cy='96' r='6' fill='%231b1d21'/%3E%3Ccircle cx='78' cy='96' r='6' fill='%231b1d21'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f4c38'/%3E%3Crect x='34' y='16' width='60' height='96' rx='10' fill='%23fdfaf2' stroke='%23c9bb99' stroke-width='4'/%3E%3Cline x1='42' y1='64' x2='86' y2='64' stroke='%236b5b43' stroke-width='3'/%3E%3Ccircle cx='64' cy='40' r='7' fill='%231b1d21'/%3E%3Ccircle cx='50' cy='80' r='6' fill='%231b1d21'/%3E%3Ccircle cx='78' cy='80' r='6' fill='%231b1d21'/%3E%3Ccircle cx='50' cy='96' r='6' fill='%231b1d21'/%3E%3Ccircle cx='78' cy='96' r='6' fill='%231b1d21'/%3E%3C/svg%3E">
 <title>Dominó Clássico</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   :root {
     --wood-dark: #2c1810;
@@ -171,16 +171,6 @@
     color: rgba(255,255,255,0.28);
     font-weight: 700;
   }
-  .score-target {
-    font-size: 0.68rem;
-    color: var(--gold);
-    background: rgba(245, 197, 66, 0.14);
-    padding: 1px 6px;
-    border-radius: 999px;
-    margin-left: 2px;
-    font-weight: 700;
-  }
-
   .header-actions {
     display: flex;
     align-items: center;
@@ -525,7 +515,10 @@
       0 2px 0 #a99874,
       0 4px 8px rgba(0,0,0,0.38),
       inset 0 1px 0 rgba(255,255,255,0.85);
-    animation: tileDrop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    animation: none;
+  }
+  .board-tile.drop-anim {
+    animation: tileDrop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15);
   }
   .board-tile.last-played {
     box-shadow:
@@ -638,8 +631,10 @@
   .hand-tile.playable {
     box-shadow:
       0 3px 0 #b8a883,
-      0 0 0 2px rgba(245, 197, 66, 0.8),
+      0 0 0 2.5px var(--gold),
+      0 0 14px rgba(245, 197, 66, 0.55),
       0 6px 14px rgba(0, 0, 0, 0.45);
+    filter: brightness(1.06);
   }
   .hand-tile.playable:hover {
     transform: translateY(-10px);
@@ -657,9 +652,9 @@
       0 14px 24px rgba(0, 0, 0, 0.6);
   }
   .hand-tile.disabled {
-    opacity: 0.5;
+    opacity: 0.38;
     cursor: not-allowed;
-    filter: saturate(0.75);
+    filter: grayscale(0.45) saturate(0.6) brightness(0.9);
   }
 
   /* Toast */
@@ -1093,7 +1088,6 @@
     .score-team { padding: 1px 4px; gap: 4px; }
     .score-label { font-size: 0.66rem; }
     .score-val { font-size: 0.88rem; }
-    .score-target { display: none; }
     .header-actions { gap: 4px; }
     .btn-pill { padding: 0 8px; font-size: 0.7rem; height: 29px; }
     .btn-icon { width: 29px; height: 29px; }
@@ -1142,6 +1136,227 @@
       height: clamp(62px, calc(((100vw - 44px) / 7) * 2), 80px);
     }
   }
+
+  /* --- Acessibilidade / foco --- */
+  button:focus-visible,
+  .hand-tile:focus-visible,
+  .end-target:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+  }
+  .hand-tile:focus-visible {
+    transform: translateY(-10px);
+  }
+  .online-input, .room-code-val {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .btn-action:disabled, .btn-pill:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  /* --- Cabeçalho: nível de CPU --- */
+  .btn-pill.cpu-btn {
+    border-color: rgba(147, 197, 253, 0.4);
+    color: #bfdbfe;
+  }
+
+  /* --- Dock: botões secundários e ações --- */
+  .dock-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 4px;
+  }
+  .btn-action.btn-mini {
+    padding: 4px 9px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .dock-header {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  /* --- Faixa de fim de rodada (antes do resumo) --- */
+  .round-banner {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    width: min(94%, 560px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(7, 26, 20, 0.94);
+    border: 1.5px solid rgba(245, 197, 66, 0.55);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    z-index: 30;
+    backdrop-filter: blur(4px);
+  }
+  .round-banner[hidden] { display: none; }
+  .round-banner-title {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .round-banner-desc {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    line-height: 1.35;
+  }
+  .round-banner-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 2px;
+  }
+  .round-banner-wait {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  /* --- HUD com rodada --- */
+  .hud-round {
+    font-weight: 800;
+    color: var(--gold);
+    margin-right: 2px;
+  }
+  .hud-round::after {
+    content: "·";
+    color: rgba(255,255,255,0.35);
+    margin-left: 5px;
+  }
+
+  /* --- Assentos: jogador desconectado --- */
+  .seat-badge.offline {
+    opacity: 0.72;
+    border-style: dashed;
+  }
+  .seat-badge.offline .seat-avatar {
+    filter: grayscale(0.6);
+  }
+
+  /* --- Histórico --- */
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .history-list {
+    max-height: min(52vh, 360px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 10px 0 6px;
+    padding-right: 2px;
+  }
+  .history-item {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--text-light);
+    background: rgba(0, 0, 0, 0.22);
+    border-left: 3px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    padding: 6px 9px;
+  }
+  .history-item.play { border-left-color: var(--gold); }
+  .history-item.draw { border-left-color: #60a5fa; }
+  .history-item.pass { border-left-color: #94a3b8; }
+  .history-item.round { border-left-color: #4ade80; color: #bbf7d0; font-weight: 700; }
+  .history-empty {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 18px 6px;
+  }
+
+  /* --- Resumo: totais por equipe --- */
+  .summary-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 0 0 12px;
+  }
+  .summary-total-chip {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-light);
+  }
+  .summary-total-chip.winner {
+    border-color: rgba(245, 197, 66, 0.6);
+    background: rgba(245, 197, 66, 0.16);
+    color: var(--gold);
+  }
+  .summary-name-meta {
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    margin-left: 4px;
+  }
+  .summary-row .summary-left {
+    min-width: 0;
+    padding-right: 6px;
+  }
+
+  /* --- Banner de reconexão --- */
+  .reconnect-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 92vw;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(12, 16, 15, 0.95);
+    border: 1.5px solid rgba(147, 197, 253, 0.6);
+    color: var(--ivory-top);
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .reconnect-banner[hidden] { display: none; }
+  .spinner {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid rgba(147, 197, 253, 0.3);
+    border-top-color: #93c5fd;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 640px) {
+    .btn-pill.cpu-btn { padding: 0 7px; font-size: 0.66rem; }
+    .round-banner { padding: 8px 10px; bottom: 6px; }
+    .round-banner-title { font-size: 0.86rem; }
+    .round-banner-desc { font-size: 0.72rem; }
+    .dock-actions { gap: 5px; }
+    .btn-action.btn-mini { padding: 4px 8px; font-size: 0.66rem; }
+  }
 </style>
 </head>
 <body>
@@ -1172,7 +1387,8 @@
     </div>
 
     <div class="header-actions">
-      <button class="btn-pill mode-btn" id="btn-mode" title="Alternar modo de jogo">1 vs 1</button>
+      <button class="btn-pill cpu-btn" id="btn-cpu" title="Dificuldade da CPU (clique para alternar)">CPU: Médio</button>
+      <button class="btn-pill mode-btn" id="btn-mode" title="Alternar modo de jogo">2 jog.</button>
       <button class="btn-pill online-btn" id="btn-online" title="Jogar online com até 4 pessoas"><span class="online-dot" id="online-dot"></span><span id="online-btn-label">Online</span></button>
       <button class="btn-icon" id="btn-sound" title="Som ligado/desligado" aria-label="Alternar som">
         <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -1193,6 +1409,7 @@
     <div class="board-wrap" id="board-wrap">
       <div class="table-hud">
         <div class="hud-chip" id="open-ends-chip" style="visibility:hidden">
+          <span class="hud-round" id="hud-round">Rodada 1/5</span>
           Pontas: <span class="end-num" id="hud-left">6</span> — <span class="end-num" id="hud-right">6</span>
         </div>
         <button class="hud-chip boneyard-btn" id="boneyard-chip" style="display:none">
@@ -1201,6 +1418,15 @@
       </div>
 
       <div class="board-stage" id="board-stage"></div>
+
+      <div class="round-banner" id="round-banner" hidden role="status" aria-live="polite">
+        <div class="round-banner-title" id="round-banner-title"></div>
+        <div class="round-banner-desc" id="round-banner-desc"></div>
+        <div class="round-banner-actions" id="round-banner-actions">
+          <button type="button" class="btn-action btn-gold" id="round-banner-btn">Ver resultado</button>
+          <span class="round-banner-wait" id="round-banner-wait" hidden>Aguardando o anfitrião…</span>
+        </div>
+      </div>
 
       <div class="board-empty-msg" id="board-empty-msg">
         <strong>Dominó Clássico</strong>
@@ -1222,7 +1448,12 @@
   </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="reconnect-banner" id="reconnect-banner" hidden role="status" aria-live="polite">
+  <span class="spinner" aria-hidden="true"></span>
+  <span id="reconnect-text">Conexão perdida. Reconectando…</span>
+</div>
 
 <!-- Online Multiplayer Modal -->
 <div class="modal-backdrop" id="online-modal">
@@ -1249,6 +1480,13 @@
         <div class="cpu-switch">
           <button type="button" class="cpu-opt active" id="opt-cpu-yes">Com CPU</button>
           <button type="button" class="cpu-opt" id="opt-cpu-no">Sem CPU</button>
+        </div>
+      </div>
+      <div class="online-cpu-row">
+        <span>Tempo por jogada (30s, joga sozinho ao estourar)?</span>
+        <div class="cpu-switch">
+          <button type="button" class="cpu-opt active" id="opt-timer-yes">Com tempo</button>
+          <button type="button" class="cpu-opt" id="opt-timer-no">Sem tempo</button>
         </div>
       </div>
       <button type="button" class="btn-action btn-gold" id="btn-create-room" style="width:100%;justify-content:center;padding:9px 14px">Criar sala</button>
@@ -1281,8 +1519,8 @@
 <!-- Draw (Sorteio) Modal -->
 <div class="modal-backdrop" id="draw-modal">
   <div class="modal">
-    <h2>Sorteio inicial</h2>
-    <p>Cada jogador tira uma peça. A maior soma começa a partida.</p>
+    <h2 id="draw-title">Sorteio inicial</h2>
+    <p id="draw-desc">Cada jogador tira uma peça. A maior soma começa a partida.</p>
     <div class="draw-grid" id="draw-grid"></div>
     <div class="draw-result-msg" id="draw-result-msg"></div>
     <div class="modal-footer" style="justify-content:center">
@@ -1310,16 +1548,46 @@
     <h2>Regras do Dominó</h2>
     <ul class="rules-list">
       <li><strong>28 peças:</strong> de 0|0 (branco) até 6|6 (sena). Cada jogador recebe 7 peças.</li>
+      <li><strong>Partida:</strong> são <strong>5 rodadas</strong>. Cada rodada vencida vale <strong>+1 ponto</strong>; ao final da 5ª rodada, quem tiver mais pontos vence a partida (empate no placar é possível).</li>
       <li><strong>Início:</strong> na primeira rodada é feito um sorteio de peças (a maior soma começa). Nas seguintes, quem venceu a rodada anterior recomeça.</li>
-      <li><strong>Como jogar:</strong> clique em uma peça destacada. Se ela encaixar nas duas pontas diferentes, escolha o lado brilhante na mesa.</li>
-      <li><strong>1 vs 1 (Compra):</strong> se não tiver jogada, compre peças do monte até poder jogar ou o monte acabar.</li>
-      <li><strong>Modos:</strong> jogue com <strong>2</strong>, <strong>3</strong> ou <strong>4 jogadores</strong> individuais ou em <strong>2 duplas</strong> (no modo online você escolhe se completa lugares vazios <strong>com ou sem CPU</strong>).</li>
-      <li><strong>Online (até 4 pessoas):</strong> clique em <strong>Online</strong> para criar uma sala e compartilhar o código. Se o Wi-Fi bloquear a conexão entre celulares, teste no 4G/5G.</li>
-      <li><strong>Atalho no celular:</strong> navegadores só liberam o botão <em>Adicionar à tela inicial / Instalar</em> quando o jogo está hospedado em um endereço <code>https://</code> (não em arquivo local).</li>
-      <li><strong>Pontuação:</strong> vence a partida quem bater primeiro (ficar sem peças) ou tiver menos pontos na mão se o jogo trancar. Cada partida ganha rende <strong>+1 ponto</strong> no placar; <strong>quem perde ganha +0</strong>.</li>
+      <li><strong>Como jogar:</strong> clique ou toque em uma peça destacada (também funciona com Tab + Enter). Se ela encaixar nas duas pontas diferentes, escolha a ponta nos botões do painel ou na mesa.</li>
+      <li><strong>Batida:</strong> quem ficar sem peças primeiro vence a rodada. A última peça jogada fica destacada no tabuleiro; use <em>Ver resultado</em> para abrir o resumo antes de seguir.</li>
+      <li><strong>Jogo trancado:</strong> se todos passarem a vez, vence a rodada a equipe com a menor soma de pontos nas mãos (empate na menor soma não pontua). O resumo mostra a contagem por equipe.</li>
+      <li><strong>Compra:</strong> nos modos 2 e 3 jogadores, quem não tem jogada compra do monte até poder jogar ou o monte acabar; ninguém é obrigado a passar com o monte cheio.</li>
+      <li><strong>Modos:</strong> 2, 3 ou 4 jogadores individuais ou 2 duplas. No modo online você escolhe se completa lugares vazios com CPU e se ativa o tempo de 30s por jogada (quem estourar joga ou passa automaticamente).</li>
+      <li><strong>CPU:</strong> use o botão <em>CPU</em> no topo para alternar entre Fácil, Médio e Difícil.</li>
+      <li><strong>Histórico:</strong> o botão <em>Histórico</em> no painel da mão mostra todas as jogadas, compras e passes da rodada atual.</li>
+      <li><strong>Online (até 4 pessoas):</strong> crie uma sala e compartilhe o código. Se um jogador cair, a CPU assume e ele pode voltar pelo mesmo código; se o anfitrião sair, a sala é transferida para outro jogador. Se o Wi-Fi bloquear a conexão entre celulares, teste no 4G/5G.</li>
+      <li><strong>Instalar no celular:</strong> com o jogo hospedado em <code>https://</code>, use o botão <em>Instalar</em> ou o menu do navegador (<em>Adicionar à tela inicial</em>). Depois de instalado uma vez, o jogo abre offline.</li>
     </ul>
     <div class="modal-footer">
       <button class="btn-action btn-gold" id="rules-close">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-backdrop" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="history-title" style="margin-bottom:0">Histórico da rodada</h2>
+      <button class="btn-icon" id="history-close" aria-label="Fechar histórico">×</button>
+    </div>
+    <div class="history-list" id="history-list"></div>
+    <div class="modal-footer">
+      <button class="btn-action btn-gold" id="history-ok">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal" style="max-width:360px">
+    <h2 id="confirm-title">Confirmar</h2>
+    <p id="confirm-desc"></p>
+    <div class="modal-footer">
+      <button class="btn-action btn-muted" id="confirm-cancel">Cancelar</button>
+      <button class="btn-action btn-gold" id="confirm-ok">Confirmar</button>
     </div>
   </div>
 </div>
@@ -1328,7 +1596,49 @@
 (() => {
   'use strict';
 
-  const TARGET_SCORE = 100;
+  // ===================== Constantes =====================
+  const PROTOCOL_VERSION = 2;
+  const ROUNDS_PER_MATCH = 5;
+  const TURN_TIME_MS = 30000;
+  const SEAT_GRACE_MS = 120000;
+  const RECONNECT_WINDOW_MS = 30000;
+  const GUEST_CONNECT_TIMEOUT_MS = 12000;
+  const TAKEOVER_WINDOW_MS = 14000;
+  const CPU_LEVELS = ['easy', 'medium', 'hard'];
+  const CPU_LABELS = { easy: 'Fácil', medium: 'Médio', hard: 'Difícil' };
+  const MODE_ORDER = ['2j', '3j', '4j', '2v2'];
+  const MODE_NAMES = {
+    '2j': '2 jogadores (com compra)',
+    '3j': '3 jogadores (com compra)',
+    '4j': '4 jogadores (individual)',
+    '2v2': '2 duplas (2 vs 2)'
+  };
+  const STORAGE_KEY = 'domino-classico-v2';
+  const PEER_PREFIX = 'domino-br-sala-';
+
+  const PEER_CONFIG = {
+    debug: 1,
+    config: {
+      sdpSemantics: 'unified-plan',
+      iceCandidatePoolSize: 4,
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.services.mozilla.com' },
+        { urls: 'stun:global.stun.twilio.com:3478' },
+        { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+      ]
+    }
+  };
+
+  const PEER_CDNS = [
+    'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js',
+    'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'
+  ];
 
   // Pip positions inside a 3x3 CSS grid (1-indexed [row, col])
   const PIP_MAP = {
@@ -1341,59 +1651,90 @@
     6: [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]
   };
 
-  // State
-  let mode = '1v1'; // '1v1' or '2v2'
+  // ===================== Estado local =====================
+  let mode = '2j';
   let soundEnabled = true;
+  let cpuLevel = 'medium';
+  let turnTimerEnabled = true;
   let audioCtx = null;
 
   let scores = [0, 0];
   let roundNumber = 1;
   let lastWinnerSeat = null;
+  let matchInProgress = false; // partida local em andamento (para retomar)
 
-  // Round state
-  let players = []; // array of { id, name, short, team, isHuman, hand: [] }
+  // Estado da rodada
+  let players = []; // { id, name, short, team, isHuman, hand: [] }
   let boneyard = [];
-  let board = []; // ordered left->right: { tile: {id,a,b}, leftVal, rightVal, isDouble }
+  let board = []; // { tile: {id,a,b}, leftVal, rightVal, isDouble }
   let currentSeat = 0;
   let consecutivePasses = 0;
   let selectedTileId = null;
   let lastPlayedTileId = null;
+  let lastWinningTile = null; // { seat, a, b }
   let roundActive = false;
   let cpuTimer = null;
   let toastTimer = null;
   let drawInProgress = false;
   let drawWinnerSeat = null;
+  let moveHistory = []; // [{ text, kind }]
+  let roundResult = null; // resultado da rodada (alimenta faixa e modal)
+  let roundModalOpen = false;
 
-  // Online P2P state (PeerJS authoritative host)
-  const PEER_PREFIX = 'domino-br-sala-';
-  const PEER_CONFIG = {
-    debug: 1,
-    config: {
-      sdpSemantics: 'unified-plan',
-      iceCandidatePoolSize: 4,
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun.services.mozilla.com' },
-        { urls: 'stun:global.stun.twilio.com:3478' }
-      ]
-    }
-  };
+  // Timer de turno (online)
+  let turnDeadline = 0;
+  let turnTimerHandle = null;
+  let turnSeq = 0;
+  let turnAutoBusy = false;
+  let guestTurnRemainingMs = 0;
+  let guestTurnAt = 0;
+
+  // Estado online (host autoritativo via PeerJS)
   let peer = null;
   let onlineRole = null; // null | 'host' | 'guest'
   let onlineRoomCode = '';
-  let onlineLobbyMode = '2v2'; // '2j' | '3j' | '4j' | '2v2'
+  let onlineLobbyMode = '2v2';
   let fillWithCpu = true;
   let deferredInstallPrompt = null;
   let mySeat = 0;
-  let guestConns = {}; // seatId -> DataConnection (host only)
-  let hostConn = null; // DataConnection to host (guest only)
+  let myToken = '';
+  let guestConns = {}; // seatId -> DataConnection (apenas host)
+  let seatTokens = {}; // seatId -> token (host; mantido na graça e na migração)
+  let seatGraceTimers = {}; // seatId -> timeout
+  let hostConn = null; // conexão do convidado com o host
   let lastDrawState = null;
-  let lastRoundModalState = null;
   let onlineGameStarted = false;
+  let leavingIntentionally = false;
+  let joiningInProgress = false;
 
-  // DOM refs
+  // Reconexão / migração de host
+  let migrationBackup = null; // último estado completo recebido como sucessor
+  let reconnectState = null; // { until, timer, mode, attempts }
+  let takeoverState = null; // { until, timer, backup, code, attempts }
+
+  // ===================== Persistência =====================
+  let store = { sound: true, cpuLevel: 'medium', mode: '2j', name: 'Jogador', turnTimer: true, progress: null };
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      if (typeof data.sound === 'boolean') store.sound = data.sound;
+      if (CPU_LEVELS.includes(data.cpuLevel)) store.cpuLevel = data.cpuLevel;
+      if (MODE_ORDER.includes(data.mode)) store.mode = data.mode;
+      if (typeof data.name === 'string' && data.name.trim()) store.name = data.name.trim().slice(0, 14);
+      if (typeof data.turnTimer === 'boolean') store.turnTimer = data.turnTimer;
+      if (data.progress && typeof data.progress === 'object') store.progress = data.progress;
+    } catch (_) {}
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+  }
+
+  // ===================== DOM =====================
   const opponentsBar = document.getElementById('opponents-bar');
   const boardWrap = document.getElementById('board-wrap');
   const boardStage = document.getElementById('board-stage');
@@ -1401,6 +1742,7 @@
   const emptyMsgSub = document.getElementById('empty-msg-sub');
   const btnHomeStart = document.getElementById('btn-home-start');
   const openEndsChip = document.getElementById('open-ends-chip');
+  const hudRound = document.getElementById('hud-round');
   const hudLeft = document.getElementById('hud-left');
   const hudRight = document.getElementById('hud-right');
   const boneyardChip = document.getElementById('boneyard-chip');
@@ -1411,12 +1753,15 @@
   const dockActions = document.getElementById('dock-actions');
   const toastEl = document.getElementById('toast');
 
-  const scoreTeam0El = document.getElementById('score-team-0');
-  const scoreTeam1El = document.getElementById('score-team-1');
-  const labelTeam0El = document.getElementById('label-team-0');
-  const labelTeam1El = document.getElementById('label-team-1');
-  const valTeam0El = document.getElementById('val-team-0');
-  const valTeam1El = document.getElementById('val-team-1');
+  const roundBanner = document.getElementById('round-banner');
+  const roundBannerTitle = document.getElementById('round-banner-title');
+  const roundBannerDesc = document.getElementById('round-banner-desc');
+  const roundBannerBtn = document.getElementById('round-banner-btn');
+  const roundBannerWait = document.getElementById('round-banner-wait');
+  const reconnectBanner = document.getElementById('reconnect-banner');
+  const reconnectText = document.getElementById('reconnect-text');
+
+  const btnCpu = document.getElementById('btn-cpu');
   const btnMode = document.getElementById('btn-mode');
   const btnSound = document.getElementById('btn-sound');
   const iconSoundOn = document.getElementById('icon-sound-on');
@@ -1435,6 +1780,8 @@
   const modalNewMatchBtn = document.getElementById('modal-new-match');
 
   const drawModal = document.getElementById('draw-modal');
+  const drawTitle = document.getElementById('draw-title');
+  const drawDesc = document.getElementById('draw-desc');
   const drawGrid = document.getElementById('draw-grid');
   const drawResultMsg = document.getElementById('draw-result-msg');
   const drawActionBtn = document.getElementById('draw-action-btn');
@@ -1453,6 +1800,8 @@
   const optOnline2v2 = document.getElementById('opt-online-2v2');
   const optCpuYes = document.getElementById('opt-cpu-yes');
   const optCpuNo = document.getElementById('opt-cpu-no');
+  const optTimerYes = document.getElementById('opt-timer-yes');
+  const optTimerNo = document.getElementById('opt-timer-no');
   const btnCreateRoom = document.getElementById('btn-create-room');
   const onlineCodeInput = document.getElementById('online-code-input');
   const btnJoinRoom = document.getElementById('btn-join-room');
@@ -1468,7 +1817,138 @@
   const rulesModal = document.getElementById('rules-modal');
   const rulesClose = document.getElementById('rules-close');
 
-  // --- Audio Synthesis (Web Audio API) ---
+  const historyModal = document.getElementById('history-modal');
+  const historyList = document.getElementById('history-list');
+  const historyClose = document.getElementById('history-close');
+  const historyOk = document.getElementById('history-ok');
+
+  const confirmModal = document.getElementById('confirm-modal');
+  const confirmTitle = document.getElementById('confirm-title');
+  const confirmDesc = document.getElementById('confirm-desc');
+  const confirmOk = document.getElementById('confirm-ok');
+  const confirmCancel = document.getElementById('confirm-cancel');
+  let confirmResolver = null;
+
+  // ===================== Utilidades =====================
+  function sanitizeName(raw) {
+    const s = String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 14);
+    return s || 'Jogador';
+  }
+
+  function sanitizeRoomCode(raw) {
+    return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  }
+
+  function generateToken() {
+    let t = '';
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    for (let i = 0; i < 20; i++) t += chars[Math.floor(Math.random() * chars.length)];
+    return t;
+  }
+
+  function deepCopy(obj) {
+    return obj == null ? obj : JSON.parse(JSON.stringify(obj));
+  }
+
+  function vibrate(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+  }
+
+  function setText(el, text) {
+    if (el) el.textContent = text == null ? '' : String(text);
+  }
+
+  // Confirm modal (Promise<boolean>)
+  function askConfirm(opts) {
+    const o = opts || {};
+    setText(confirmTitle, o.title || 'Confirmar');
+    setText(confirmDesc, o.desc || '');
+    confirmOk.textContent = o.okLabel || 'Confirmar';
+    confirmCancel.textContent = o.cancelLabel || 'Cancelar';
+    confirmModal.classList.add('open');
+    return new Promise((resolve) => { confirmResolver = resolve; });
+  }
+
+  function closeConfirm(result) {
+    confirmModal.classList.remove('open');
+    const r = confirmResolver;
+    confirmResolver = null;
+    if (r) r(Boolean(result));
+  }
+
+  // Toast
+  function showToast(msg, ms = 1700) {
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    // Mantém o toast sempre abaixo do cabeçalho (que muda de altura no celular)
+    try {
+      const r = boardWrap.getBoundingClientRect();
+      const top = Math.max(8, Math.min(window.innerHeight - 60, r.top + 8));
+      toastEl.style.top = `${top}px`;
+    } catch (_) {}
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  // Histórico
+  function renderHistoryList() {
+    historyList.innerHTML = '';
+    if (!moveHistory.length) {
+      const empty = document.createElement('div');
+      empty.className = 'history-empty';
+      empty.textContent = 'Nenhuma jogada registrada nesta rodada ainda.';
+      historyList.appendChild(empty);
+      return;
+    }
+    moveHistory.forEach((h) => {
+      const item = document.createElement('div');
+      item.className = `history-item ${h.kind || 'info'}`;
+      item.textContent = h.text;
+      historyList.appendChild(item);
+    });
+    historyList.scrollTop = historyList.scrollHeight;
+  }
+
+  function openHistory() {
+    renderHistoryList();
+    historyModal.classList.add('open');
+  }
+
+  // Banner de reconexão
+  function showReconnectBanner(text) {
+    reconnectText.textContent = text;
+    reconnectBanner.hidden = false;
+  }
+
+  function hideReconnectBanner() {
+    reconnectBanner.hidden = true;
+  }
+
+  // Rótulos
+  function getModeLabel(m) {
+    if (m === '2j' || m === '1v1') return '2 jog.';
+    if (m === '3j') return '3 jog.';
+    if (m === '4j') return '4 jog.';
+    return 'Duplas';
+  }
+
+  function hasBoneyardMode(m) {
+    return m === '2j' || m === '1v1' || m === '3j';
+  }
+
+  function teamCountForMode(m) {
+    if (m === '3j') return 3;
+    if (m === '4j') return 4;
+    return 2;
+  }
+
+  function updateCpuBtnLabel() {
+    btnCpu.textContent = `CPU: ${CPU_LABELS[cpuLevel]}`;
+    btnCpu.disabled = onlineRole === 'guest';
+    btnCpu.style.opacity = onlineRole === 'guest' ? '0.45' : '1';
+  }
+
+  // ===================== Áudio =====================
   function ensureAudio() {
     if (!soundEnabled) return null;
     if (!audioCtx) {
@@ -1481,15 +1961,13 @@
     return audioCtx;
   }
 
-  function broadcastSound(kind, heavy = false) {
+  // Envia um som para todos os convidados (apenas host)
+  function broadcastSoundToAll(kind, heavy = false) {
     if (onlineRole !== 'host') return;
-    Object.values(guestConns).forEach(conn => {
-      if (conn && conn.open) {
-        try { conn.send({ type: 'SOUND', kind, heavy }); } catch (_) {}
-      }
-    });
+    Object.values(guestConns).forEach((conn) => sendMsg(conn, { type: 'SOUND', kind, heavy }));
   }
 
+  // Toca localmente (sem retransmitir); usado também pelo convidado ao receber SOUND
   function playLocalSound(kind, heavy = false) {
     if (kind === 'clack') playClack(heavy, true);
     else if (kind === 'draw') playDraw(true);
@@ -1498,12 +1976,11 @@
   }
 
   function playClack(isHeavy = false, fromRemote = false) {
-    if (!fromRemote && onlineRole === 'host') broadcastSound('clack', isHeavy);
+    if (!fromRemote) broadcastSoundToAll('clack', isHeavy);
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Crisp bone/ivory tap using short filtered noise + resonant click
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
@@ -1539,7 +2016,7 @@
   }
 
   function playDraw(fromRemote = false) {
-    if (!fromRemote && onlineRole === 'host') broadcastSound('draw', false);
+    if (!fromRemote) broadcastSoundToAll('draw', false);
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -1557,7 +2034,7 @@
   }
 
   function playKnock(fromRemote = false) {
-    if (!fromRemote && onlineRole === 'host') broadcastSound('knock', false);
+    if (!fromRemote) broadcastSoundToAll('knock', false);
     const ctx = ensureAudio();
     if (!ctx) return;
     [0, 0.11].forEach((delay) => {
@@ -1576,8 +2053,8 @@
     });
   }
 
-  function playChime(win, fromRemote = false) {
-    if (!fromRemote && onlineRole === 'host') broadcastSound('chime', Boolean(win));
+  // Não transmite por conta própria: o host decide o resultado por jogador
+  function playChime(win, fromRemote = true) {
     const ctx = ensureAudio();
     if (!ctx) return;
     const notes = win ? [523.25, 659.25, 783.99, 1046.5] : [330, 293.66, 246.94];
@@ -1596,14 +2073,67 @@
     });
   }
 
-  function showToast(msg, ms = 1700) {
-    clearTimeout(toastTimer);
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  // Som de fim de rodada coerente com a equipe de cada participante
+  // winningTeam === null => empate (batida de sino neutra/knock para todos)
+  function playRoundEndSound(winningTeam) {
+    const myTeam = players[mySeat] ? players[mySeat].team : 0;
+    if (winningTeam === null) {
+      playKnock();
+      return;
+    }
+    if (onlineRole === 'host') {
+      playChime(winningTeam === myTeam);
+      Object.entries(guestConns).forEach(([seatStr, conn]) => {
+        const p = players[Number(seatStr)];
+        sendMsg(conn, { type: 'SOUND', kind: 'chime', heavy: Boolean(p && p.team === winningTeam) });
+      });
+    } else {
+      playChime(winningTeam === myTeam);
+    }
   }
 
-  // --- Helpers ---
+  // ===================== PeerJS (carregamento sob demanda) =====================
+  let peerLoadPromise = null;
+
+  function loadScriptOnce(url) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.async = true;
+      const t = setTimeout(() => {
+        s.remove();
+        reject(new Error('timeout'));
+      }, 7000);
+      s.onload = () => {
+        clearTimeout(t);
+        resolve();
+      };
+      s.onerror = () => {
+        clearTimeout(t);
+        s.remove();
+        reject(new Error('load_error'));
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePeerLoaded() {
+    if (typeof Peer !== 'undefined') return true;
+    if (peerLoadPromise) return peerLoadPromise;
+    peerLoadPromise = (async () => {
+      for (const url of PEER_CDNS) {
+        try {
+          await loadScriptOnce(url);
+          if (typeof Peer !== 'undefined') return true;
+        } catch (_) {}
+      }
+      peerLoadPromise = null;
+      return typeof Peer !== 'undefined';
+    })();
+    return peerLoadPromise;
+  }
+
+  // ===================== Regras / motor =====================
   function createDeck() {
     const deck = [];
     let id = 1;
@@ -1644,6 +2174,20 @@
     return hand.filter(t => getValidSides(t).length > 0);
   }
 
+  function canDraw(seatIdx) {
+    if (!roundActive || seatIdx !== currentSeat) return false;
+    const p = players[seatIdx];
+    if (!p || boneyard.length === 0) return false;
+    return getPlayableTiles(p.hand).length === 0;
+  }
+
+  function canPass(seatIdx) {
+    if (!roundActive || seatIdx !== currentSeat) return false;
+    const p = players[seatIdx];
+    if (!p) return false;
+    return getPlayableTiles(p.hand).length === 0 && boneyard.length === 0;
+  }
+
   function createHalfEl(val) {
     const half = document.createElement('div');
     half.className = 'tile-half';
@@ -1669,631 +2213,128 @@
     return el;
   }
 
-  // --- Match / Round Setup ---
+  function fillTileEl(el, valA, valB, orientation) {
+    el.innerHTML = '';
+    el.className = `tile board-tile ${orientation}`;
+    el.appendChild(createHalfEl(valA));
+    const div = document.createElement('div');
+    div.className = 'divider';
+    el.appendChild(div);
+    el.appendChild(createHalfEl(valB));
+  }
+
   function isLocalHumanTurn() {
-    return roundActive && currentSeat === mySeat && players[mySeat] && players[mySeat].isHuman;
+    return roundActive && currentSeat === mySeat && Boolean(players[mySeat]) && players[mySeat].isHuman;
   }
 
   function isCpuControlledSeat(seatIdx) {
-    if (onlineRole === 'guest') return false; // only host drives CPUs
     const p = players[seatIdx];
     if (!p) return false;
-    if (seatIdx === 0) return false; // host player is always human
+    if (seatIdx === mySeat) return false; // jogador local (host ou offline) é sempre humano
+    if (onlineRole === 'guest') return !p.isHuman; // convidado só observa: quem não é humano é CPU
     if (onlineRole === 'host') return fillWithCpu && !guestConns[seatIdx];
     return !p.isHuman;
   }
 
-  function sanitizeRoomCode(raw) {
-    return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-  }
-
-  function setOnlineBadge() {
-    const connected = onlineRole !== null;
-    btnOnline.classList.toggle('connected', connected);
-    onlineDot.classList.toggle('live', connected);
-    onlineBtnLabel.textContent = connected ? onlineRoomCode : 'Online';
-    btnMode.disabled = connected;
-    btnMode.style.opacity = connected ? '0.45' : '1';
-  }
-
-  function setOnlineError(msg, isOk = false) {
-    onlineMsg.textContent = msg;
-    onlineMsg.classList.toggle('ok', isOk);
-  }
-
-  function copyRoomCode() {
-    const text = onlineRoomCode;
-    if (!text) return;
-    const done = () => {
-      btnCopyCode.textContent = 'Copiado!';
-      setTimeout(() => { btnCopyCode.textContent = 'Copiar'; }, 1400);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-    } else {
-      fallbackCopy(text, done);
+  function cpuNameForSeat(id) {
+    if (mode === '2j') return 'CPU';
+    if (mode === '2v2') {
+      if (id === 1) return 'Leste (CPU)';
+      if (id === 2) return 'Parceiro (CPU)';
+      return 'Oeste (CPU)';
     }
+    return `CPU ${id + 1}`;
   }
 
-  function fallbackCopy(text, cb) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
-    document.body.removeChild(ta);
-    if (cb) cb();
+  function setPlayerName(seatIdx, rawName) {
+    const p = players[seatIdx];
+    if (!p) return;
+    const clean = sanitizeName(rawName);
+    p.name = clean;
+    p.short = clean.slice(0, 2).toUpperCase();
   }
 
-  function renderLobby() {
-    onlineSetupView.style.display = 'none';
-    onlineLobbyView.style.display = 'block';
-    lobbyCodeDisplay.textContent = onlineRoomCode;
-    lobbyList.innerHTML = '';
-
-    const humanCount = players.filter(p => p.isRemote || p.id === 0 && onlineRole === 'host' || (onlineRole === 'guest' && p.isHuman)).length;
-    players.forEach(p => {
-      const row = document.createElement('div');
-      const isOccupied = onlineRole === 'host' ? (p.id === 0 || Boolean(guestConns[p.id])) : Boolean(p.occupied);
-      row.className = 'lobby-seat' + (isOccupied ? ' filled' : '');
-
-      const teamName = p.team === 0 ? 'Nós' : 'Eles';
-      const left = document.createElement('div');
-      left.innerHTML = `<strong>${p.name}</strong> <span style="color:var(--text-muted);font-size:0.74rem">· ${mode === '2v2' ? teamName : (p.id === 0 ? 'Anfitrião' : 'Desafiante')}</span>`;
-
-      const badge = document.createElement('span');
-      badge.className = 'lobby-badge';
-      if (p.id === 0) {
-        badge.classList.add('host');
-        badge.textContent = mySeat === 0 ? 'Você · Host' : 'Host';
-      } else if (isOccupied) {
-        badge.classList.add('online');
-        badge.textContent = mySeat === p.id ? 'Você' : 'Online';
-      } else {
-        badge.textContent = fillWithCpu ? 'CPU' : 'Livre';
-      }
-
-      row.appendChild(left);
-      row.appendChild(badge);
-      lobbyList.appendChild(row);
-    });
-
-    const connectedCount = players.filter(p => onlineRole === 'host' ? (p.id === 0 || Boolean(guestConns[p.id])) : Boolean(p.occupied)).length;
-    const allFilled = connectedCount >= players.length;
-    if (onlineRole === 'host') {
-      lobbySubtitle.textContent = `Código da sala (${getModeLabel(mode)} · ${connectedCount}/${players.length} online):`;
-      btnStartOnline.style.display = 'inline-flex';
-      if (onlineGameStarted) {
-        btnStartOnline.disabled = false;
-        btnStartOnline.textContent = 'Voltar ao jogo';
-        lobbyStatusMsg.textContent = 'Partida em andamento.';
-      } else if (!fillWithCpu && !allFilled) {
-        btnStartOnline.disabled = true;
-        btnStartOnline.style.opacity = '0.5';
-        btnStartOnline.textContent = `Aguardando (${connectedCount}/${players.length})`;
-        lobbyStatusMsg.textContent = 'Modo sem CPU: esperando todos os jogadores entrarem.';
-      } else {
-        btnStartOnline.disabled = false;
-        btnStartOnline.style.opacity = '1';
-        btnStartOnline.textContent = 'Iniciar partida';
-        lobbyStatusMsg.textContent = allFilled ? 'Todos os jogadores entraram!' : 'Pronto para iniciar! Lugares vazios usam CPU.';
-      }
-    } else {
-      lobbySubtitle.textContent = 'Conectado à sala:';
-      btnStartOnline.style.display = 'none';
-      lobbyStatusMsg.textContent = onlineGameStarted ? 'Partida em andamento.' : 'Aguardando o anfitrião iniciar…';
-    }
+  function getTeamDisplay(tIdx) {
+    const members = players.filter(p => p.team === tIdx).map(p => p.name);
+    return members.length ? members.join(' & ') : `Time ${tIdx + 1}`;
   }
 
-  function broadcastState() {
-    if (onlineRole !== 'host') return;
-    const basePlayers = players.map(p => ({
-      id: p.id,
-      name: p.name,
-      short: p.short,
-      team: p.team,
-      isHuman: p.isHuman,
-      occupied: p.id === 0 || Boolean(guestConns[p.id]),
-      handCount: p.hand.length
-    }));
-
-    Object.entries(guestConns).forEach(([seatStr, conn]) => {
-      if (!conn || !conn.open) return;
-      const seatId = Number(seatStr);
-      const payload = {
-        type: 'STATE',
-        mode,
-        fillWithCpu,
-        scores,
-        roundNumber,
-        lastWinnerSeat,
-        board,
-        boneyardCount: boneyard.length,
-        currentSeat,
-        lastPlayedTileId,
-        roundActive,
-        onlineGameStarted,
-        players: basePlayers,
-        yourHand: players[seatId] ? players[seatId].hand : [],
-        drawState: lastDrawState,
-        roundModalState: lastRoundModalState
-      };
-      try { conn.send(payload); } catch (_) {}
-    });
-  }
-
-  function broadcastToast(msg) {
-    showToast(msg);
-    if (onlineRole !== 'host') return;
-    Object.values(guestConns).forEach(conn => {
-      if (conn && conn.open) {
-        try { conn.send({ type: 'TOAST', msg }); } catch (_) {}
-      }
-    });
-  }
-
-  function applyGuestState(data) {
-    mode = data.mode;
-    fillWithCpu = data.fillWithCpu !== false;
-    scores = data.scores;
-    roundNumber = data.roundNumber;
-    lastWinnerSeat = data.lastWinnerSeat;
-    board = data.board;
-    // Dummy array length for boneyard display on guest
-    boneyard = new Array(data.boneyardCount || 0).fill(null);
-    currentSeat = data.currentSeat;
-    lastPlayedTileId = data.lastPlayedTileId;
-    roundActive = data.roundActive;
-    onlineGameStarted = Boolean(data.onlineGameStarted);
-
-    players = data.players.map(p => ({
-      ...p,
-      hand: p.id === mySeat ? (data.yourHand || []) : new Array(p.handCount || 0).fill(null)
-    }));
-
-    if (currentSeat !== mySeat) selectedTileId = null;
-
-    // Sync lobby if open
-    if (onlineModal.classList.contains('open')) {
-      renderLobby();
-    }
-    if (onlineGameStarted && onlineModal.classList.contains('open') && data.drawState && data.drawState.open) {
-      onlineModal.classList.remove('open');
-    }
-
-    // Sync draw modal
-    if (data.drawState && data.drawState.open) {
-      renderRemoteDrawModal(data.drawState);
-    } else {
-      drawModal.classList.remove('open');
-    }
-
-    // Sync round modal
-    if (data.roundModalState && data.roundModalState.open) {
-      renderRemoteRoundModal(data.roundModalState);
-    } else {
-      roundModal.classList.remove('open');
-    }
-
-    renderAll();
-  }
-
-  function renderRemoteDrawModal(ds) {
-    drawModal.classList.add('open');
-    drawResultMsg.textContent = ds.message || '';
-    drawActionBtn.style.display = 'none'; // host controls draw start/continue
-    drawGrid.innerHTML = '';
-    (ds.cards || []).forEach(c => {
-      const card = document.createElement('div');
-      card.className = 'draw-card' + (c.winner ? ' winner' : '');
-      const name = document.createElement('div');
-      name.className = 'draw-name';
-      name.textContent = c.name;
-      const slot = document.createElement('div');
-      slot.className = 'draw-tile-slot';
-      if (c.tile) {
-        slot.appendChild(createTileEl(c.tile.a, c.tile.b, 'vertical'));
-      } else {
-        const back = document.createElement('div');
-        back.className = 'tile-back-large';
-        back.textContent = '?';
-        slot.appendChild(back);
-      }
-      const sum = document.createElement('div');
-      sum.className = 'draw-sum';
-      sum.textContent = c.tile ? `${c.sum} pts` : '—';
-      card.appendChild(name);
-      card.appendChild(slot);
-      card.appendChild(sum);
-      drawGrid.appendChild(card);
-    });
-  }
-
-  function renderRemoteRoundModal(rs) {
-    modalTitle.textContent = rs.title;
-    modalDesc.textContent = rs.desc;
-    modalSummary.innerHTML = '';
-    (rs.rows || []).forEach(r => {
-      const row = document.createElement('div');
-      row.className = 'summary-row' + (r.winner ? ' winner' : '');
-      const left = document.createElement('div');
-      left.innerHTML = `<strong>${r.name}</strong> <span style="color:var(--text-muted);font-size:0.76rem">(${r.sum} pts)</span>`;
-      const right = document.createElement('div');
-      right.className = 'mini-tiles-row';
-      if (r.tiles.length === 0) {
-        const badge = document.createElement('span');
-        badge.className = 'pip-chip';
-        badge.style.background = 'var(--gold)';
-        badge.textContent = 'BATEU';
-        right.appendChild(badge);
-      } else {
-        r.tiles.forEach(t => {
-          const chip = document.createElement('span');
-          chip.className = 'pip-chip';
-          chip.textContent = `${t.a}|${t.b}`;
-          right.appendChild(chip);
-        });
-      }
-      row.appendChild(left);
-      row.appendChild(right);
-      modalSummary.appendChild(row);
-    });
-    modalNextBtn.style.display = 'none';
-    modalNewMatchBtn.style.display = 'none';
-    roundModal.classList.add('open');
-  }
-
-  function handleHostAction(seatId, msg) {
-    if (!msg || typeof msg !== 'object') return;
-    if (msg.type === 'JOIN') {
-      const p = players[seatId];
-      if (p) {
-        const cleanName = String(msg.name || 'Jogador').trim().slice(0, 14) || 'Jogador';
-        p.name = cleanName;
-        p.short = cleanName.slice(0, 2).toUpperCase();
-        p.isHuman = true;
-      }
-      broadcastToast(`${players[seatId].name} entrou na sala!`);
-      renderLobby();
-      broadcastState();
-      return;
-    }
-    if (msg.type === 'PLAY' && seatId === currentSeat) {
-      placeTile(seatId, msg.tileId, msg.side);
-      return;
-    }
-    if (msg.type === 'DRAW' && seatId === currentSeat) {
-      const drawn = drawTile(seatId);
-      if (drawn) broadcastToast(`${players[seatId].name} comprou do monte`);
-      broadcastState();
-      return;
-    }
-    if (msg.type === 'PASS' && seatId === currentSeat) {
-      passTurn(seatId);
-      return;
-    }
-  }
-
-  function destroyPeer() {
-    clearTimeout(cpuTimer);
-    Object.values(guestConns).forEach(c => { try { c.close(); } catch (_) {} });
-    guestConns = {};
-    if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
-    if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
-    onlineRole = null;
-    onlineRoomCode = '';
-    mySeat = 0;
-    onlineGameStarted = false;
-    lastDrawState = null;
-    lastRoundModalState = null;
-    setOnlineBadge();
-    drawActionBtn.style.display = 'inline-flex';
-    modalNextBtn.style.display = 'inline-flex';
-  }
-
-  const PEER_CDNS = [
-    'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js',
-    'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'
-  ];
-
-  function loadScriptOnce(url) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = url;
-      s.async = true;
-      const t = setTimeout(() => {
-        s.remove();
-        reject(new Error('timeout'));
-      }, 6000);
-      s.onload = () => {
-        clearTimeout(t);
-        resolve();
-      };
-      s.onerror = () => {
-        clearTimeout(t);
-        s.remove();
-        reject(new Error('load_error'));
-      };
-      document.head.appendChild(s);
-    });
-  }
-
-  async function ensurePeerLoaded() {
-    if (typeof Peer !== 'undefined') return true;
-    for (const url of PEER_CDNS) {
-      try {
-        await loadScriptOnce(url);
-        if (typeof Peer !== 'undefined') return true;
-      } catch (_) {}
-    }
-    return typeof Peer !== 'undefined';
-  }
-
-  async function createOnlineRoom() {
-    setOnlineError('Conectando ao módulo online…', true);
-    const ok = await ensurePeerLoaded();
-    if (!ok) {
-      setOnlineError('Sem acesso à internet aqui. Abra o index.html pelo Google Chrome (fora do visualizador do WhatsApp).');
-      return;
-    }
-    setOnlineError('Criando sala…', true);
-    destroyPeer();
-
-    const hostName = (onlineNameInput.value || 'Jogador').trim().slice(0, 14) || 'Jogador';
-    mode = onlineLobbyMode;
-    onlineRole = 'host';
-    setupPlayers();
-    onlineRole = null;
-    players[0].name = hostName;
-    players[0].short = hostName.slice(0, 2).toUpperCase();
-    players[0].isHuman = true;
-
-    const code = String(Math.floor(1000 + Math.random() * 9000));
-    const fullId = PEER_PREFIX + code;
-
-    try {
-      peer = new Peer(fullId, PEER_CONFIG);
-    } catch (e) {
-      setOnlineError('Erro ao iniciar conexão online.');
-      return;
-    }
-
-    peer.on('open', () => {
-      onlineRole = 'host';
-      onlineRoomCode = code;
-      mySeat = 0;
-      setOnlineBadge();
-      setOnlineError('');
-      renderLobby();
-      showToast(`Sala ${code} criada!`);
-    });
-
-    peer.on('connection', (conn) => {
-      const freeSeat = players.find(p => p.id !== 0 && !guestConns[p.id]);
-      if (!freeSeat) {
-        conn.on('open', () => {
-          conn.send({ type: 'FULL' });
-          setTimeout(() => { try { conn.close(); } catch (_) {} }, 300);
-        });
-        return;
-      }
-      const seatId = freeSeat.id;
-      guestConns[seatId] = conn;
-      freeSeat.isHuman = true;
-
-      conn.on('open', () => {
-        conn.send({ type: 'WELCOME', seatId, roomCode: onlineRoomCode, mode, fillWithCpu });
-        renderLobby();
-        broadcastState();
-      });
-
-      conn.on('data', (data) => handleHostAction(seatId, data));
-
-      conn.on('close', () => {
-        const leftName = freeSeat.name;
-        delete guestConns[seatId];
-        freeSeat.isHuman = false;
-        freeSeat.name = `${freeSeat.id === 2 ? 'Parceiro' : (freeSeat.id === 1 ? 'Leste' : 'Oeste')} (CPU)`;
-        freeSeat.short = 'IA';
-        broadcastToast(`${leftName} saiu (CPU assumiu)`);
-        if (onlineModal.classList.contains('open')) renderLobby();
-        broadcastState();
-        if (roundActive && currentSeat === seatId) {
-          scheduleCpuMove();
-        }
-      });
-    });
-
-    peer.on('disconnected', () => {
-      if (peer && !peer.destroyed) {
-        try { peer.reconnect(); } catch (_) {}
-      }
-    });
-
-    peer.on('error', (err) => {
-      if (err && err.type === 'unavailable-id') {
-        setOnlineError('Código ocupado, tente criar novamente.');
-      } else if (err && err.type === 'network') {
-        setOnlineError('Instabilidade na rede Wi-Fi. Tentando reconectar…');
-        try { if (peer && !peer.destroyed) peer.reconnect(); } catch (_) {}
-      } else {
-        setOnlineError('Falha na conexão online. Se estiver no Wi-Fi, teste no 4G/5G.');
-      }
-    });
-  }
-
-  async function joinOnlineRoom() {
-    setOnlineError('Conectando ao módulo online…', true);
-    const ok = await ensurePeerLoaded();
-    if (!ok) {
-      setOnlineError('Sem acesso à internet aqui. Abra o index.html pelo Google Chrome (fora do visualizador do WhatsApp).');
-      return;
-    }
-    const code = sanitizeRoomCode(onlineCodeInput.value);
-    if (!code || code.length < 4) {
-      setOnlineError('Digite o código de 4 dígitos da sala.');
-      return;
-    }
-    const myName = (onlineNameInput.value || 'Jogador').trim().slice(0, 14) || 'Jogador';
-    setOnlineError('1/2 Conectando ao servidor…', true);
-    destroyPeer();
-
-    try {
-      peer = new Peer(undefined, PEER_CONFIG);
-    } catch (e) {
-      setOnlineError('Erro ao iniciar conexão online.');
-      return;
-    }
-
-    let attempts = 0;
-    const connectToHost = () => {
-      attempts++;
-      setOnlineError(`2/2 Entrando na sala ${code}${attempts > 1 ? ' (tentativa 2)' : ''}…`, true);
-      hostConn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
-      const timeout = setTimeout(() => {
-        if (!onlineRole) {
-          if (attempts < 2 && peer && !peer.destroyed) {
-            try { if (hostConn) hostConn.close(); } catch (_) {}
-            connectToHost();
-          } else {
-            setOnlineError('Não conectou. Confira o código ou teste no 4G/5G (alguns roteadores Wi-Fi bloqueiam conexão direta).');
-            destroyPeer();
-          }
-        }
-      }, 18000);
-
-      hostConn.on('data', (data) => {
-        if (!data || typeof data !== 'object') return;
-        if (data.type === 'FULL') {
-          clearTimeout(timeout);
-          setOnlineError('Esta sala já está cheia!');
-          destroyPeer();
-          return;
-        }
-        if (data.type === 'WELCOME') {
-          clearTimeout(timeout);
-          onlineRole = 'guest';
-          onlineRoomCode = data.roomCode;
-          mySeat = data.seatId;
-          mode = data.mode;
-          fillWithCpu = data.fillWithCpu !== false;
-          setOnlineBadge();
-          setOnlineError('');
-          hostConn.send({ type: 'JOIN', name: myName });
-          showToast(`Você entrou na sala ${onlineRoomCode}!`);
-          return;
-        }
-        if (data.type === 'STATE') {
-          applyGuestState(data);
-          return;
-        }
-        if (data.type === 'TOAST') {
-          showToast(data.msg);
-          return;
-        }
-        if (data.type === 'SOUND') {
-          playLocalSound(data.kind, data.heavy);
-          return;
-        }
-      });
-
-      hostConn.on('close', () => {
-        clearTimeout(timeout);
-        if (onlineRole === 'guest') {
-          showToast('Conexão com a sala encerrada.');
-          leaveOnlineRoom();
-        }
-      });
-
-      hostConn.on('error', () => {
-        clearTimeout(timeout);
-        setOnlineError('Não foi possível conectar à sala.');
-      });
-    };
-
-    peer.on('open', connectToHost);
-
-    peer.on('disconnected', () => {
-      if (peer && !peer.destroyed) {
-        try { peer.reconnect(); } catch (_) {}
-      }
-    });
-
-    peer.on('error', (err) => {
-      if (err && err.type === 'peer-unavailable') {
-        setOnlineError('Sala ' + code + ' não encontrada. Confira se o anfitrião criou a sala.');
-      } else {
-        setOnlineError('Erro no Wi-Fi/rede. Se persistir, teste os dois aparelhos no 4G/5G.');
-      }
-    });
-  }
-
-  function leaveOnlineRoom() {
-    destroyPeer();
-    onlineSetupView.style.display = 'block';
-    onlineLobbyView.style.display = 'none';
-    onlineModal.classList.remove('open');
-    setupPlayers();
-    startNewMatch();
-  }
-
-  function getModeLabel(m) {
-    if (m === '2j' || m === '1v1') return '2 jog.';
-    if (m === '3j') return '3 jog.';
-    if (m === '4j') return '4 jog.';
-    return 'Duplas';
-  }
-
-  function hasBoneyardMode(m) {
-    return m === '2j' || m === '1v1' || m === '3j';
-  }
-
-  function teamCountForMode(m) {
-    if (m === '3j') return 3;
-    if (m === '4j') return 4;
-    return 2;
-  }
-
-  function setupPlayers() {
+  function setupPlayers(preserveScores = false, forOnlineLobby = false) {
     if (mode === '1v1') mode = '2j';
-    if (mode === '2j') {
-      players = [
-        { id: 0, name: 'Você', short: 'VC', team: 0, isHuman: true, hand: [] },
-        { id: 1, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'CPU', short: 'IA', team: 1, isHuman: false, hand: [] }
-      ];
-    } else if (mode === '3j') {
-      players = [
-        { id: 0, name: 'Você', short: 'VC', team: 0, isHuman: true, hand: [] },
-        { id: 1, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Jog. 2', short: 'J2', team: 1, isHuman: false, hand: [] },
-        { id: 2, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Jog. 3', short: 'J3', team: 2, isHuman: false, hand: [] }
-      ];
-    } else if (mode === '4j') {
-      players = [
-        { id: 0, name: 'Você', short: 'VC', team: 0, isHuman: true, hand: [] },
-        { id: 1, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Jog. 2', short: 'J2', team: 1, isHuman: false, hand: [] },
-        { id: 2, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Jog. 3', short: 'J3', team: 2, isHuman: false, hand: [] },
-        { id: 3, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Jog. 4', short: 'J4', team: 3, isHuman: false, hand: [] }
-      ];
-    } else {
-      players = [
-        { id: 0, name: 'Você', short: 'VC', team: 0, isHuman: true, hand: [] },
-        { id: 1, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Leste', short: 'LE', team: 1, isHuman: false, hand: [] },
-        { id: 2, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Parceiro', short: 'PC', team: 0, isHuman: false, hand: [] },
-        { id: 3, name: onlineRole && !fillWithCpu ? 'Aguardando…' : 'Oeste', short: 'OE', team: 1, isHuman: false, hand: [] }
-      ];
-    }
+    const localNames = {
+      '2j': ['Você', 'CPU'],
+      '3j': ['Você', 'CPU 2', 'CPU 3'],
+      '4j': ['Você', 'CPU 2', 'CPU 3', 'CPU 4'],
+      '2v2': ['Você', 'Leste (CPU)', 'Parceiro (CPU)', 'Oeste (CPU)']
+    };
+    const lobbyNames = {
+      '2j': ['Você', 'Jogador 2'],
+      '3j': ['Você', 'Jogador 2', 'Jogador 3'],
+      '4j': ['Você', 'Jogador 2', 'Jogador 3', 'Jogador 4'],
+      '2v2': ['Você', 'Jogador 2', 'Jogador 3', 'Jogador 4']
+    };
+    const list = (forOnlineLobby ? lobbyNames : localNames)[mode] || localNames['2j'];
+    const teams = mode === '2v2' ? [0, 1, 0, 1] : list.map((_, i) => i);
+    const localShorts = { 1: 'LE', 2: 'PC', 3: 'OE' };
+    players = list.map((name, i) => ({
+      id: i,
+      name,
+      short: i === 0 ? 'VC' : (mode === '2v2' && !forOnlineLobby ? localShorts[i] : `J${i + 1}`),
+      team: teams[i],
+      isHuman: i === 0,
+      hand: []
+    }));
     btnMode.textContent = getModeLabel(mode);
-    scores = new Array(teamCountForMode(mode)).fill(0);
+    if (!preserveScores) scores = new Array(teamCountForMode(mode)).fill(0);
+    updateCpuBtnLabel();
   }
 
+  function addHistory(text, kind = 'info') {
+    moveHistory.push({ text, kind });
+    if (moveHistory.length > 400) moveHistory.shift();
+    if (historyModal.classList.contains('open')) renderHistoryList();
+  }
+
+  // Anúncio de texto: no host online mostra localmente e transmite aos convidados
+  function announceToast(msg, ms = 1700) {
+    showToast(msg, ms);
+    if (onlineRole !== 'host') return;
+    Object.values(guestConns).forEach((conn) => sendMsg(conn, { type: 'TOAST', msg, ms }));
+  }
+
+  function announceDraw(seatIdx, tile) {
+    const p = players[seatIdx];
+    const name = p ? p.name : 'Jogador';
+    const canPlayNow = p ? getPlayableTiles(p.hand).length > 0 : false;
+    const ownMsg = canPlayNow
+      ? `Você comprou ${tile.a}|${tile.b} — pode jogar!`
+      : `Você comprou ${tile.a}|${tile.b} — sem encaixe, compre novamente`;
+    if (onlineRole === 'host') {
+      showToast(seatIdx === mySeat ? ownMsg : `${name} comprou do monte`, seatIdx === mySeat ? 1700 : 1300);
+      Object.entries(guestConns).forEach(([seatStr, conn]) => {
+        const sid = Number(seatStr);
+        if (sid === seatIdx) sendMsg(conn, { type: 'TOAST', msg: ownMsg, ms: 1700 });
+        else sendMsg(conn, { type: 'TOAST', msg: `${name} comprou do monte`, ms: 1300 });
+      });
+      return;
+    }
+    showToast(seatIdx === mySeat ? ownMsg : `${name} comprou do monte`, seatIdx === mySeat ? 1700 : 1300);
+  }
+
+  // ===================== Partida / rodada =====================
   function openDrawModal() {
     clearTimeout(cpuTimer);
+    clearTurnTimer();
     roundActive = false;
+    roundResult = null;
+    roundModalOpen = false;
     drawInProgress = false;
     drawWinnerSeat = null;
+    lastWinningTile = null;
+    lastPlayedTileId = null;
+
+    drawTitle.textContent = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH} · Sorteio inicial`;
+    drawDesc.textContent = 'Cada jogador tira uma peça. A maior soma começa a partida.';
     drawResultMsg.textContent = '';
     drawActionBtn.textContent = 'Sortear peças';
     drawActionBtn.disabled = false;
@@ -2327,17 +2368,21 @@
       drawGrid.appendChild(card);
     });
 
-    drawActionBtn.style.display = 'inline-flex';
+    drawActionBtn.style.display = onlineRole === 'guest' ? 'none' : 'inline-flex';
     lastDrawState = {
       open: true,
+      title: drawTitle.textContent,
+      desc: drawDesc.textContent,
       message: '',
       cards: players.map(p => ({ id: p.id, name: p.name, tile: null, sum: 0, winner: false }))
     };
     drawModal.classList.add('open');
+    renderAll();
     broadcastState();
   }
 
   function runDraw() {
+    if (onlineRole === 'guest') return;
     if (drawInProgress) return;
     if (drawWinnerSeat !== null) {
       drawModal.classList.remove('open');
@@ -2355,7 +2400,6 @@
     const deck = createDeck();
     const drawn = players.map((p, idx) => ({ seat: idx, player: p, tile: deck[idx], sum: deck[idx].a + deck[idx].b }));
 
-    // Clear previous highlights
     players.forEach(p => {
       const c = document.getElementById(`draw-card-${p.id}`);
       if (c) c.classList.remove('winner');
@@ -2365,16 +2409,16 @@
 
     drawn.forEach((d, idx) => {
       setTimeout(() => {
+        if (!lastDrawState || !lastDrawState.open) return;
         const slot = document.getElementById(`draw-slot-${d.player.id}`);
         const sumEl = document.getElementById(`draw-sum-${d.player.id}`);
         if (slot) {
           slot.innerHTML = '';
           slot.appendChild(createTileEl(d.tile.a, d.tile.b, 'vertical'));
         }
-        if (sumEl) {
-          sumEl.textContent = `${d.sum} pts`;
-        }
+        if (sumEl) sumEl.textContent = `${d.sum} pts`;
         playClack(d.tile.a === d.tile.b);
+        vibrate(12);
         if (lastDrawState && lastDrawState.cards && lastDrawState.cards[idx]) {
           lastDrawState.cards[idx].tile = d.tile;
           lastDrawState.cards[idx].sum = d.sum;
@@ -2394,7 +2438,7 @@
             if (card) card.classList.add('winner');
             drawResultMsg.textContent = `${w.player.name} tirou a maior peça (${w.sum}) e começa!`;
             drawActionBtn.textContent = 'Começar partida';
-            playChime(w.seat === mySeat);
+            playRoundEndSound(w.player.team);
             if (lastDrawState && lastDrawState.cards) {
               const wc = lastDrawState.cards.find(c => c.id === w.player.id);
               if (wc) wc.winner = true;
@@ -2423,18 +2467,30 @@
       return;
     }
     clearTimeout(cpuTimer);
-    scores = new Array(teamCountForMode(mode)).fill(0);
-    roundNumber = 1;
-    lastWinnerSeat = null;
-    lastRoundModalState = { open: false };
+    clearTurnTimer();
     roundModal.classList.remove('open');
-    if (onlineRole !== 'host') {
-      setupPlayers();
-    }
-    board = [];
+    roundResult = null;
+    roundModalOpen = false;
+    lastWinningTile = null;
+    moveHistory = [];
+    roundActive = false;
     selectedTileId = null;
     lastPlayedTileId = null;
     boneyard = [];
+    board = [];
+    consecutivePasses = 0;
+    roundNumber = 1;
+    lastWinnerSeat = null;
+    if (onlineRole !== 'host') {
+      setupPlayers(false, false);
+      store.progress = null;
+      persist();
+    } else {
+      scores = new Array(teamCountForMode(mode)).fill(0);
+      onlineGameStarted = true;
+      setOnlineBadge();
+    }
+    matchInProgress = true;
     players.forEach(p => { p.hand = []; });
     renderAll();
     openDrawModal();
@@ -2442,67 +2498,140 @@
 
   function startRound() {
     clearTimeout(cpuTimer);
+    clearTurnTimer();
     roundModal.classList.remove('open');
+    roundResult = null;
+    roundModalOpen = false;
     const deck = createDeck();
     board = [];
     selectedTileId = null;
     lastPlayedTileId = null;
+    lastWinningTile = null;
     consecutivePasses = 0;
+    moveHistory = [];
     roundActive = true;
+    turnAutoBusy = false;
 
-    for (const p of players) {
-      p.hand = deck.splice(0, 7);
-    }
-    boneyard = deck; // 14 in 1v1, 0 in 2v2
+    for (const p of players) p.hand = deck.splice(0, 7);
+    boneyard = deck; // 14 em 2j, 7 em 3j, 0 em 4j/2v2
 
-    // Determine starter (draw winner on round 1, previous round winner afterwards)
     let starter = 0;
-    if (lastWinnerSeat !== null && lastWinnerSeat < players.length) {
-      starter = lastWinnerSeat;
-    }
+    if (lastWinnerSeat !== null && lastWinnerSeat >= 0 && lastWinnerSeat < players.length) starter = lastWinnerSeat;
 
-    lastRoundModalState = { open: false };
     currentSeat = starter;
+    addHistory(`Rodada ${roundNumber} de ${ROUNDS_PER_MATCH} começou.`, 'round');
     renderAll();
     broadcastState();
 
-    if (currentSeat === mySeat) {
-      showToast(`Rodada ${roundNumber}: você começa!`);
-    } else {
-      broadcastToast(`Rodada ${roundNumber}: ${players[currentSeat].name} começa`);
-    }
+    if (isLocalHumanTurn()) showToast(`Rodada ${roundNumber}/${ROUNDS_PER_MATCH}: você começa!`);
+    else announceToast(`Rodada ${roundNumber}/${ROUNDS_PER_MATCH}: ${players[currentSeat].name} começa`);
+    beginTurn();
+  }
+
+  // ===================== Turno / timer =====================
+  function clearTurnTimer() {
+    clearTimeout(turnTimerHandle);
+    turnTimerHandle = null;
+    turnDeadline = 0;
+  }
+
+  function scheduleHostTurnTimeout(seq) {
+    clearTimeout(turnTimerHandle);
+    turnTimerHandle = setTimeout(() => {
+      if (seq !== turnSeq || !roundActive) return;
+      if (onlineRole !== 'host') return;
+      autoActForSeat(currentSeat);
+    }, TURN_TIME_MS + 60);
+  }
+
+  function beginTurn() {
+    turnSeq++;
+    clearTimeout(cpuTimer);
+    clearTurnTimer();
+    turnAutoBusy = false;
+    if (!roundActive) return;
     if (isCpuControlledSeat(currentSeat)) {
+      turnDeadline = 0;
       scheduleCpuMove();
+      return;
+    }
+    // Timer de turno vale apenas em partidas online
+    if (onlineRole === null || !turnTimerEnabled) {
+      turnDeadline = 0;
+      return;
+    }
+    turnDeadline = Date.now() + TURN_TIME_MS;
+    if (onlineRole === 'host') {
+      scheduleHostTurnTimeout(turnSeq);
+      broadcastState(); // envia o novo prazo do turno para os convidados
     }
   }
 
-  // --- Gameplay Actions ---
+  function autoActForSeat(seatIdx) {
+    if (!roundActive || seatIdx !== currentSeat) return;
+    if (onlineRole !== 'host') return;
+    if (isCpuControlledSeat(seatIdx)) return;
+    if (turnAutoBusy) return;
+    const p = players[seatIdx];
+    if (!p) return;
+    turnAutoBusy = true;
+    const playable = getPlayableTiles(p.hand);
+    if (playable.length > 0) {
+      announceToast(`${p.name} demorou demais — jogada automática`, 2000);
+      const sorted = playable.slice().sort((a, b) => (a.a + a.b) - (b.a + b.b) || a.id - b.id);
+      const tile = sorted[0];
+      const side = getValidSides(tile)[0];
+      turnAutoBusy = false;
+      placeTile(seatIdx, tile.id, side);
+      return;
+    }
+    if (boneyard.length > 0) {
+      const drawn = drawTile(seatIdx);
+      turnAutoBusy = false;
+      if (drawn) {
+        broadcastState();
+        beginTurn();
+      }
+      return;
+    }
+    turnAutoBusy = false;
+    passTurn(seatIdx);
+  }
+
+  function getTurnRemainingMs() {
+    if (onlineRole === null || !roundActive || !turnTimerEnabled) return 0;
+    if (onlineRole === 'host') return turnDeadline ? Math.max(0, turnDeadline - Date.now()) : 0;
+    if (!guestTurnRemainingMs) return 0;
+    return Math.max(0, guestTurnRemainingMs - (performance.now() - guestTurnAt));
+  }
+
+  // ===================== Jogadas =====================
   function placeTile(seatIdx, tileId, side) {
     if (!roundActive || seatIdx !== currentSeat) return false;
     const p = players[seatIdx];
+    if (!p) return false;
     const tIdx = p.hand.findIndex(t => t.id === tileId);
     if (tIdx === -1) return false;
     const tile = p.hand[tIdx];
 
-    if (board.length === 0) {
-      board.push({
-        tile,
-        leftVal: tile.a,
-        rightVal: tile.b,
-        isDouble: tile.a === tile.b
-      });
+    const wasEmpty = board.length === 0;
+    if (wasEmpty) {
+      if (side !== 'left' && side !== 'right') side = 'right';
+      board.push({ tile, leftVal: tile.a, rightVal: tile.b, isDouble: tile.a === tile.b });
     } else if (side === 'left') {
       const target = board[0].leftVal;
       if (tile.a !== target && tile.b !== target) return false;
       const rightVal = target;
       const leftVal = tile.a === target ? tile.b : tile.a;
       board.unshift({ tile, leftVal, rightVal, isDouble: tile.a === tile.b });
-    } else {
+    } else if (side === 'right') {
       const target = board[board.length - 1].rightVal;
       if (tile.a !== target && tile.b !== target) return false;
       const leftVal = target;
       const rightVal = tile.a === target ? tile.b : tile.a;
       board.push({ tile, leftVal, rightVal, isDouble: tile.a === tile.b });
+    } else {
+      return false;
     }
 
     p.hand.splice(tIdx, 1);
@@ -2510,38 +2639,52 @@
     selectedTileId = null;
     consecutivePasses = 0;
 
+    if (wasEmpty) addHistory(`${p.name} abriu a rodada com ${tile.a}|${tile.b}`, 'play');
+    else addHistory(`${p.name} jogou ${tile.a}|${tile.b} ${side === 'left' ? 'na ponta esquerda' : 'na ponta direita'}`, 'play');
+
+    vibrate(tile.a === tile.b ? [25, 30, 25] : 15);
     playClack(tile.a === tile.b);
 
-    // Check empty hand (Batida)
     if (p.hand.length === 0) {
+      lastWinningTile = { seat: seatIdx, a: tile.a, b: tile.b };
       endRound('batida', seatIdx);
       return true;
     }
-
     advanceTurn();
     return true;
   }
 
   function drawTile(seatIdx) {
-    if (!roundActive || seatIdx !== currentSeat || boneyard.length === 0) return null;
+    if (!roundActive || seatIdx !== currentSeat) return null;
+    const p = players[seatIdx];
+    if (!p || boneyard.length === 0) return null;
+    if (getPlayableTiles(p.hand).length > 0) return null;
     const tile = boneyard.pop();
-    players[seatIdx].hand.push(tile);
+    p.hand.push(tile);
+    addHistory(`${p.name} comprou do monte`, 'draw');
     playDraw();
+    vibrate(10);
+    announceDraw(seatIdx, tile);
     renderAll();
     return tile;
   }
 
   function passTurn(seatIdx) {
     if (!roundActive || seatIdx !== currentSeat) return;
+    const p = players[seatIdx];
+    if (!p) return;
+    if (getPlayableTiles(p.hand).length > 0) return; // ainda tem jogada válida
+    if (boneyard.length > 0) return; // precisa comprar antes de passar
     selectedTileId = null;
     consecutivePasses++;
+    addHistory(`${p.name} passou a vez`, 'pass');
     playKnock();
-    showToast(`${players[seatIdx].name} passou a vez`, 1300);
-
+    vibrate(20);
     if (consecutivePasses >= players.length) {
       endRound('trancado', null);
       return;
     }
+    announceToast(`${p.name} passou a vez`, 1300);
     advanceTurn();
   }
 
@@ -2549,9 +2692,40 @@
     currentSeat = (currentSeat + 1) % players.length;
     renderAll();
     broadcastState();
-    if (isCpuControlledSeat(currentSeat)) {
-      scheduleCpuMove();
+    beginTurn();
+  }
+
+  function sendOrPlay(tileId, side) {
+    if (onlineRole === 'guest') {
+      if (!roundActive || currentSeat !== mySeat) return;
+      if (hostConn && hostConn.open) sendMsg(hostConn, { type: 'PLAY', tileId, side });
+      selectedTileId = null;
+      renderAll();
+      return;
     }
+    placeTile(mySeat, tileId, side);
+  }
+
+  function sendOrDraw() {
+    if (onlineRole === 'guest') {
+      if (hostConn && hostConn.open) sendMsg(hostConn, { type: 'DRAW' });
+      return;
+    }
+    const drawn = drawTile(mySeat);
+    if (drawn) broadcastState();
+  }
+
+  function sendOrPass() {
+    if (onlineRole === 'guest') {
+      if (hostConn && hostConn.open) sendMsg(hostConn, { type: 'PASS' });
+      return;
+    }
+    passTurn(mySeat);
+  }
+
+  // ===================== CPU =====================
+  function pairKey(a, b) {
+    return a <= b ? `${a}-${b}` : `${b}-${a}`;
   }
 
   function scheduleCpuMove() {
@@ -2563,418 +2737,348 @@
     }, 680);
   }
 
-  function chooseBestMove(hand) {
-    const suitCounts = [0, 0, 0, 0, 0, 0, 0];
-    hand.forEach(t => {
-      suitCounts[t.a]++;
-      if (t.b !== t.a) suitCounts[t.b]++;
+  function chooseBestMove(hand, seatIdx, difficulty) {
+    const openEnds = getOpenEnds();
+    if (!hand || hand.length === 0) return null;
+    const moves = [];
+    hand.forEach(tile => {
+      getValidSides(tile).forEach(side => {
+        const newEnd = !openEnds ? null : (side === 'left'
+          ? (tile.a === openEnds.left ? tile.b : tile.a)
+          : (tile.a === openEnds.right ? tile.b : tile.a));
+        moves.push({ tile, side, newEnd });
+      });
     });
+    if (moves.length === 0) return null;
+
+    // Fácil: qualquer jogada válida, ao acaso
+    if (difficulty === 'easy') {
+      return moves[Math.floor(Math.random() * moves.length)];
+    }
+
+    const suitCounts = new Array(7).fill(0);
+    hand.forEach(t => { suitCounts[t.a]++; if (t.b !== t.a) suitCounts[t.b]++; });
+
+    // Médio: heurística original (descarta peças altas e duplas cedo, prefere ponta que domina)
+    if (difficulty !== 'hard') {
+      let best = null;
+      moves.forEach(m => {
+        const tile = m.tile;
+        let score = (tile.a + tile.b) * 1.4;
+        if (tile.a === tile.b) score += 10;
+        if (m.newEnd !== null) score += suitCounts[m.newEnd] * 3.2;
+        else score += (suitCounts[tile.a] + suitCounts[tile.b]) * 1.6;
+        if (!best || score > best.score) best = { tile, side: m.side, score };
+      });
+      return best;
+    }
+
+    // Difícil: conta peças já vistas (tabuleiro + própria mão) para estimar o risco de cada ponta
+    const seen = new Set();
+    board.forEach(e => seen.add(pairKey(e.tile.a, e.tile.b)));
+    const inHand = new Set(hand.map(t => pairKey(t.a, t.b)));
+    const unseenSuit = new Array(7).fill(0);
+    for (let a = 0; a <= 6; a++) {
+      for (let b = a; b <= 6; b++) {
+        const k = pairKey(a, b);
+        if (seen.has(k) || inHand.has(k)) continue;
+        unseenSuit[a]++;
+        if (b !== a) unseenSuit[b]++;
+      }
+    }
+    // Próximo adversário na ordem de turno está com 1 peça? (risco de batida)
+    let threat = false;
+    const myTeam = players[seatIdx] ? players[seatIdx].team : -1;
+    for (let step = 1; step < players.length; step++) {
+      const q = players[(seatIdx + step) % players.length];
+      if (!q) continue;
+      if (q.team !== myTeam) {
+        if (q.hand.length === 1) threat = true;
+        break;
+      }
+    }
 
     let best = null;
-    hand.forEach(tile => {
-      const sides = getValidSides(tile);
-      sides.forEach(side => {
-        let score = (tile.a + tile.b) * 1.4;
-        if (tile.a === tile.b) score += 10; // dump doubles early
-        // Prefer leaving open end with a suit we hold more of
-        const openEnds = getOpenEnds();
-        const newEnd = !openEnds
-          ? tile.a
-          : (side === 'left'
-              ? (tile.a === openEnds.left ? tile.b : tile.a)
-              : (tile.a === openEnds.right ? tile.b : tile.a));
-        score += suitCounts[newEnd] * 3.2;
-
-        if (!best || score > best.score) {
-          best = { tile, side, score };
-        }
-      });
+    moves.forEach(m => {
+      const tile = m.tile;
+      let score = (tile.a + tile.b) * 1.15;
+      if (tile.a === tile.b) score += 5;
+      if (m.newEnd !== null) {
+        const own = suitCounts[m.newEnd];
+        const risk = unseenSuit[m.newEnd];
+        score += own * 4.2;
+        score -= risk * 2.4;
+        if (risk === 0) score += threat ? 14 : 6;
+        else if (threat) score -= risk * 1.5;
+      } else {
+        const risk = unseenSuit[tile.a] + unseenSuit[tile.b];
+        score += (suitCounts[tile.a] + suitCounts[tile.b]) * 2;
+        score -= risk * 1.2;
+        if (unseenSuit[tile.a] === 0 || unseenSuit[tile.b] === 0) score += 3;
+      }
+      if (!best || score > best.score) best = { tile, side: m.side, score };
     });
     return best;
   }
 
   function runCpuTurn(seatIdx) {
+    if (!roundActive || seatIdx !== currentSeat) return;
     const p = players[seatIdx];
-    const move = chooseBestMove(p.hand);
+    if (!p) return;
+    const move = chooseBestMove(p.hand, seatIdx, cpuLevel);
     if (move) {
       placeTile(seatIdx, move.tile.id, move.side);
       return;
     }
     if (boneyard.length > 0) {
-      drawTile(seatIdx);
-      showToast(`${p.name} comprou do monte`, 1000);
-      cpuTimer = setTimeout(() => runCpuTurn(seatIdx), 520);
+      const drawn = drawTile(seatIdx);
+      if (drawn) {
+        broadcastState();
+        cpuTimer = setTimeout(() => {
+          if (roundActive && currentSeat === seatIdx) runCpuTurn(seatIdx);
+        }, 560);
+      }
       return;
     }
     passTurn(seatIdx);
   }
 
-  function endRound(reason, winnerSeat) {
-    roundActive = false;
-    clearTimeout(cpuTimer);
-
+  // ===================== Fim de rodada =====================
+  function buildTeamSums() {
     const numTeams = teamCountForMode(mode);
     const teamSums = new Array(numTeams).fill(0);
-    players.forEach(p => {
-      teamSums[p.team] = (teamSums[p.team] || 0) + pipSum(p.hand);
-    });
-    const totalPipsLeft = teamSums.reduce((a, b) => a + b, 0);
+    players.forEach(p => { teamSums[p.team] = (teamSums[p.team] || 0) + pipSum(p.hand); });
+    return teamSums;
+  }
+
+  function endRound(reason, winnerSeat) {
+    roundActive = false;
+    roundModalOpen = false;
+    clearTimeout(cpuTimer);
+    clearTurnTimer();
+    turnAutoBusy = false;
+
+    const numTeams = teamCountForMode(mode);
+    const teamSums = buildTeamSums();
+    const perPlayer = players.map(p => ({
+      seat: p.id, name: p.name, team: p.team, sum: pipSum(p.hand),
+      tiles: p.hand.map(t => ({ a: t.a, b: t.b }))
+    }));
 
     let winningTeam = null;
     let gained = 0;
+    let minSum = null;
 
     if (reason === 'batida') {
       winningTeam = players[winnerSeat].team;
       gained = 1;
       lastWinnerSeat = winnerSeat;
     } else {
-      // Trancado: menor soma vence os pontos de todos os adversários
-      const minSum = Math.min(...teamSums);
+      minSum = Math.min(...teamSums);
       const winners = [];
       teamSums.forEach((s, tIdx) => { if (s === minSum) winners.push(tIdx); });
       if (winners.length === 1) {
         winningTeam = winners[0];
         gained = 1;
-        lastWinnerSeat = players
+        // recomeça quem tiver menos pontos na mão (empate: menor assento)
+        const candidates = players
           .filter(p => p.team === winningTeam)
-          .sort((a, b) => pipSum(a.hand) - pipSum(b.hand))[0].id;
+          .sort((a, b) => pipSum(a.hand) - pipSum(b.hand) || a.id - b.id);
+        lastWinnerSeat = candidates.length ? candidates[0].id : 0;
       } else {
         winningTeam = null;
         gained = 0;
       }
     }
 
-    if (winningTeam !== null) {
-      scores[winningTeam] = (scores[winningTeam] || 0) + gained;
+    if (winningTeam !== null) scores[winningTeam] = (scores[winningTeam] || 0) + gained;
+
+    const matchOver = roundNumber >= ROUNDS_PER_MATCH;
+    const restartSeat = (lastWinnerSeat !== null && lastWinnerSeat >= 0 && lastWinnerSeat < players.length) ? lastWinnerSeat : 0;
+    const restartName = players[restartSeat] ? players[restartSeat].name : 'Você';
+
+    const teamLines = [];
+    for (let t = 0; t < numTeams; t++) {
+      teamLines.push({ team: t, name: getTeamDisplay(t), handSum: teamSums[t] || 0, score: scores[t] || 0 });
+    }
+    const sumsText = teamLines.map(l => `${l.name}: ${l.handSum}`).join(' · ');
+    const finalLines = teamLines.map(l => `${l.name}: ${l.score}`).join(' · ');
+
+    let bannerTitle = '';
+    let bannerDesc = '';
+    if (reason === 'batida') {
+      const w = players[winnerSeat];
+      const wt = lastWinningTile;
+      bannerTitle = `${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!`;
+      bannerDesc = `A última peça jogada está destacada na mesa. ${getTeamDisplay(winningTeam)} ganhou +1 ponto${matchOver ? ' e a partida terminou' : ''}.`;
+      addHistory(`${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!`, 'round');
+    } else if (winningTeam !== null) {
+      bannerTitle = 'Jogo trancado!';
+      bannerDesc = `Ninguém tinha peça que encaixasse. Contagem em mãos — ${sumsText}. Menor soma: ${getTeamDisplay(winningTeam)} (+${gained} ponto${matchOver ? '; fim da partida' : ''}).`;
+      addHistory(`Jogo trancado — menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts). +1 ponto.`, 'round');
+    } else {
+      bannerTitle = 'Jogo trancado — empate!';
+      bannerDesc = `Ninguém tinha peça que encaixasse. Contagem em mãos — ${sumsText}. Empate na menor soma (${minSum} pts): ninguém pontua.`;
+      addHistory(`Jogo trancado — empate na menor soma (${minSum} pts).`, 'round');
     }
 
-    const matchOver = false;
-    const myTeam = players[mySeat] ? players[mySeat].team : 0;
-    const userWon = winningTeam === myTeam;
-    playChime(userWon);
+    let finalTitle = '';
+    let finalDesc = '';
+    let champs = [];
+    let matchTie = false;
+    if (matchOver) {
+      const maxScore = Math.max(...scores);
+      champs = [];
+      scores.forEach((s, i) => { if (s === maxScore) champs.push(i); });
+      matchTie = champs.length > 1;
+      if (matchTie) {
+        finalTitle = 'Empate na partida!';
+        finalDesc = `Após ${ROUNDS_PER_MATCH} rodadas o placar ficou igual: ${finalLines}.`;
+      } else {
+        finalTitle = `${getTeamDisplay(champs[0])} venceu a partida!`;
+        finalDesc = `Placar final após ${ROUNDS_PER_MATCH} rodadas — ${finalLines}.`;
+      }
+    } else if (reason === 'batida') {
+      finalTitle = `${players[winnerSeat].name} bateu!`;
+      finalDesc = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH}: ${getTeamDisplay(winningTeam)} ganhou +1 ponto. ${restartName} recomeça a próxima rodada.`;
+    } else if (winningTeam !== null) {
+      finalTitle = 'Jogo trancado!';
+      finalDesc = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH}: ninguém tinha peça que encaixasse. Menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts) ganhou +1 ponto. ${restartName} recomeça a próxima rodada.`;
+    } else {
+      finalTitle = 'Jogo trancado — empate!';
+      finalDesc = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH}: ninguém tinha peça que encaixasse e as menores somas empataram (${minSum} pts). Ninguém pontua. ${restartName} recomeça a próxima rodada.`;
+    }
 
-    renderAll();
-
-    const getTeamDisplay = (tIdx) => {
-      if (mode === '2v2') return tIdx === 0 ? 'Nós' : 'Eles';
-      const pl = players.find(p => p.team === tIdx);
-      return pl ? pl.name : `Time ${tIdx + 1}`;
+    roundResult = {
+      reason, winningTeam, gained, matchOver, matchTie, champs,
+      teamSums, teamLines, perPlayer,
+      restartSeat, restartName,
+      winningTile: lastWinningTile ? { ...lastWinningTile } : null,
+      bannerTitle, bannerDesc, finalTitle, finalDesc,
+      roundNumber, scores: scores.slice()
     };
 
-    // Populate modal
-    if (matchOver) {
-      let champTeam = 0;
-      scores.forEach((s, i) => { if (s > scores[champTeam]) champTeam = i; });
-      modalTitle.textContent = champTeam === myTeam ? 'Vitória na partida!' : 'Fim da partida';
-      modalDesc.textContent = `${getTeamDisplay(champTeam)} venceram com ${scores[champTeam]} pontos!`;
-      modalNextBtn.textContent = 'Jogar novamente';
-      modalNewMatchBtn.style.display = 'none';
-    } else {
-      if (reason === 'batida') {
-        modalTitle.textContent = `${players[winnerSeat].name} bateu!`;
-        modalDesc.textContent = `${getTeamDisplay(winningTeam)}: +1 ponto · Demais: +0. ${players[lastWinnerSeat].name} recomeça.`;
-      } else if (winningTeam === null) {
-        modalTitle.textContent = 'Jogo trancado (Empate)';
-        modalDesc.textContent = `Empate na menor contagem. Ninguém ganhou pontos.`;
+    // Progresso local: permite retomar a próxima rodada após recarregar
+    if (onlineRole === null) {
+      if (matchOver) {
+        store.progress = null;
+        matchInProgress = false;
       } else {
-        modalTitle.textContent = 'Jogo trancado!';
-        modalDesc.textContent = `${getTeamDisplay(winningTeam)}: +1 ponto · Demais: +0. ${players[lastWinnerSeat].name} recomeça.`;
+        store.progress = { mode, scores: scores.slice(), nextRound: roundNumber + 1, lastWinnerSeat };
+        matchInProgress = true;
       }
-      modalNextBtn.textContent = 'Próxima rodada';
-      modalNewMatchBtn.style.display = 'inline-flex';
+      persist();
     }
 
-    modalSummary.innerHTML = '';
-    players.forEach(p => {
-      const sum = pipSum(p.hand);
-      const row = document.createElement('div');
-      row.className = 'summary-row' + (p.team === winningTeam ? ' winner' : '');
-
-      const left = document.createElement('div');
-      left.innerHTML = `<strong>${p.name}</strong> <span style="color:var(--text-muted);font-size:0.76rem">(${sum} pts)</span>`;
-
-      const right = document.createElement('div');
-      right.className = 'mini-tiles-row';
-      if (p.hand.length === 0) {
-        const badge = document.createElement('span');
-        badge.className = 'pip-chip';
-        badge.style.background = 'var(--gold)';
-        badge.textContent = 'BATEU';
-        right.appendChild(badge);
-      } else {
-        p.hand.forEach(t => {
-          const chip = document.createElement('span');
-          chip.className = 'pip-chip';
-          chip.textContent = `${t.a}|${t.b}`;
-          right.appendChild(chip);
-        });
-      }
-
-      row.appendChild(left);
-      row.appendChild(right);
-      modalSummary.appendChild(row);
-    });
-
-    roundModal.dataset.matchOver = matchOver ? '1' : '0';
-    modalNextBtn.style.display = 'inline-flex';
-    roundModal.classList.add('open');
-
-    if (onlineRole === 'host') {
-      lastRoundModalState = {
-        open: true,
-        title: modalTitle.textContent,
-        desc: modalDesc.textContent,
-        rows: players.map(p => ({
-          name: p.name,
-          sum: pipSum(p.hand),
-          winner: p.team === winningTeam,
-          tiles: p.hand.map(t => ({ a: t.a, b: t.b }))
-        }))
-      };
-      broadcastState();
-    }
-  }
-
-  // --- Snake Board Layout Engine ---
-  // Places tiles along a clean horizontal snake wrapping inside boardWrap.
-  function layoutAndRenderBoard() {
-    boardStage.innerHTML = '';
-
-    if (board.length === 0) {
-      boardEmptyMsg.style.display = 'flex';
-      if (roundActive) {
-        emptyMsgSub.textContent = 'Toque em uma peça destacada para iniciar.';
-        btnHomeStart.style.display = 'none';
-      } else {
-        emptyMsgSub.textContent = 'Toque abaixo para sortear quem começa ou clique em Online para jogar com amigos.';
-        btnHomeStart.style.display = onlineRole === 'guest' ? 'none' : 'inline-flex';
-      }
-      openEndsChip.style.visibility = 'hidden';
-      boardStage.style.width = '1px';
-      boardStage.style.height = '1px';
-      boardStage.style.transform = 'scale(1)';
-      return;
-    }
-
-    boardEmptyMsg.style.display = 'none';
-    const ends = getOpenEnds();
-    openEndsChip.style.visibility = 'visible';
-    hudLeft.textContent = ends.left;
-    hudRight.textContent = ends.right;
-
-    // Base geometry (px before auto-scale)
-    const U = 34; // short side of a tile
-    const L = U * 2; // long side of a tile
-    const GAP = 3;
-
-    const wrapRect = boardWrap.getBoundingClientRect();
-    const isNarrow = wrapRect.width < 520;
-    const availW = Math.max(180, wrapRect.width - (isNarrow ? 22 : 48));
-    const availH = Math.max(140, wrapRect.height - (isNarrow ? 52 : 64));
-
-    // Choose row width limit so wrapping stays compact on phones and balanced on desktop
-    const maxRowLen = isNarrow
-      ? Math.max(L * 2.6, Math.min(availW * 0.95, L * 4.2))
-      : Math.max(L * 4.5, Math.min(availW * 1.1, L * 8.5));
-
-    const placed = [];
-    let cx = 0;
-    let cy = 0;
-    let dir = 1; // 1 = left->right, -1 = right->left
-    let rowLen = 0;
-    let turning = false; // true immediately after placing a vertical connector
-
-    // Compute positions sequentially from board[0] to board[n-1]
-    for (let i = 0; i < board.length; i++) {
-      const entry = board[i];
-      const { leftVal, rightVal, isDouble, tile } = entry;
-
-      const isEnd = (i === 0 || i === board.length - 1);
-      const wantTurn = !isEnd && !turning && !isDouble && rowLen >= maxRowLen;
-
-      if (wantTurn) {
-        // Vertical connector stepping down to the next row
-        const w = U;
-        const h = L;
-        const prev = placed[placed.length - 1];
-        const x = dir === 1 ? (prev.x + prev.w - w) : prev.x;
-        const y = prev.y + prev.h + GAP;
-        placed.push({
-          entry,
-          x, y, w, h,
-          orientation: 'vertical',
-          valA: leftVal,
-          valB: rightVal,
-          dirAtTile: dir
-        });
-        // Reverse direction on next tile
-        cx = dir === 1 ? x : (x + w);
-        cy = y + h + GAP;
-        dir = -dir;
-        rowLen = 0;
-        turning = true;
-        continue;
-      }
-
-      if (turning) {
-        // First tile of new row going in new dir, directly below connector
-        const prev = placed[placed.length - 1];
-        const w = isDouble ? U : L;
-        const h = isDouble ? L : U;
-        const y = prev.y + prev.h - h + h + GAP; // align cleanly below connector
-        const x = dir === 1 ? prev.x : (prev.x + prev.w - w);
-        const valA = dir === 1 ? leftVal : rightVal;
-        const valB = dir === 1 ? rightVal : leftVal;
-        placed.push({
-          entry,
-          x, y: prev.y + prev.h + GAP, w, h,
-          orientation: isDouble ? 'vertical' : 'horizontal',
-          valA, valB,
-          dirAtTile: dir
-        });
-        cx = dir === 1 ? (x + w + GAP) : (x - GAP);
-        cy = prev.y + prev.h + GAP + h / 2;
-        rowLen = w + GAP;
-        turning = false;
-        continue;
-      }
-
-      // Normal placement along current horizontal row
-      const orientation = isDouble ? 'vertical' : 'horizontal';
-      const w = isDouble ? U : L;
-      const h = isDouble ? L : U;
-      let x, y;
-
-      if (i === 0) {
-        x = 0;
-        y = -h / 2;
-        cx = w + GAP;
-        cy = 0;
-      } else {
-        x = dir === 1 ? cx : (cx - w);
-        y = cy - h / 2;
-        cx = dir === 1 ? (x + w + GAP) : (x - GAP);
-      }
-
-      const valA = dir === 1 ? leftVal : rightVal;
-      const valB = dir === 1 ? rightVal : leftVal;
-
-      placed.push({
-        entry,
-        x, y, w, h,
-        orientation,
-        valA, valB,
-        dirAtTile: dir
-      });
-      rowLen += w + GAP;
-    }
-
-    // Bounding box
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    placed.forEach(p => {
-      if (p.x < minX) minX = p.x;
-      if (p.y < minY) minY = p.y;
-      if (p.x + p.w > maxX) maxX = p.x + p.w;
-      if (p.y + p.h > maxY) maxY = p.y + p.h;
-    });
-
-    // Reserve extra padding so open-end drop targets always stay inside bounds
-    const pad = 54;
-    const totalW = (maxX - minX) + pad * 2;
-    const totalH = (maxY - minY) + pad * 2;
-
-    boardStage.style.width = `${totalW}px`;
-    boardStage.style.height = `${totalH}px`;
-
-    placed.forEach(p => {
-      const cls = 'board-tile' + (p.entry.tile.id === lastPlayedTileId ? ' last-played' : '');
-      const el = createTileEl(p.valA, p.valB, p.orientation, cls);
-      el.style.left = `${p.x - minX + pad}px`;
-      el.style.top = `${p.y - minY + pad}px`;
-      el.style.width = `${p.w}px`;
-      el.style.height = `${p.h}px`;
-      boardStage.appendChild(el);
-    });
-
-    // If local human has selected a tile that matches both different ends, render clickable end targets
-    if (roundActive && isLocalHumanTurn() && selectedTileId !== null) {
-      const tile = players[mySeat].hand.find(t => t.id === selectedTileId);
-      if (tile) {
-        const sides = getValidSides(tile);
-        if (sides.includes('left')) {
-          const first = placed[0];
-          const target = document.createElement('button');
-          target.className = 'end-target';
-          target.type = 'button';
-          target.textContent = ends.left;
-          target.title = `Jogar na ponta esquerda (${ends.left})`;
-          const tw = 42, th = 32;
-          target.style.width = `${tw}px`;
-          target.style.height = `${th}px`;
-          target.style.left = `${(first.x - minX + pad) - tw - 6}px`;
-          target.style.top = `${(first.y - minY + pad) + first.h / 2 - th / 2}px`;
-          target.addEventListener('click', () => sendOrPlay(tile.id, 'left'));
-          boardStage.appendChild(target);
-        }
-        if (sides.includes('right')) {
-          const last = placed[placed.length - 1];
-          const target = document.createElement('button');
-          target.className = 'end-target';
-          target.type = 'button';
-          target.textContent = ends.right;
-          target.title = `Jogar na ponta direita (${ends.right})`;
-          const tw = 42, th = 32;
-          target.style.width = `${tw}px`;
-          target.style.height = `${th}px`;
-          if (last.dirAtTile === 1) {
-            target.style.left = `${(last.x - minX + pad) + last.w + 6}px`;
-          } else {
-            target.style.left = `${(last.x - minX + pad) - tw - 6}px`;
-          }
-          target.style.top = `${(last.y - minY + pad) + last.h / 2 - th / 2}px`;
-          target.addEventListener('click', () => sendOrPlay(tile.id, 'right'));
-          boardStage.appendChild(target);
-        }
-      }
-    }
-
-    // Auto-scale stage strictly to fit boardWrap without clipping on any side
-    const scaleX = availW / totalW;
-    const scaleY = availH / totalH;
-    const scale = Math.min(1.15, Math.max(0.28, Math.min(scaleX, scaleY)));
-    boardStage.style.transform = `scale(${scale.toFixed(3)})`;
-  }
-
-  // --- Rendering ---
-  function sendOrPlay(tileId, side) {
-    if (onlineRole === 'guest') {
-      if (hostConn && hostConn.open) hostConn.send({ type: 'PLAY', tileId, side });
-      selectedTileId = null;
-      return;
-    }
-    placeTile(mySeat, tileId, side);
-  }
-
-  function sendOrDraw() {
-    if (onlineRole === 'guest') {
-      if (hostConn && hostConn.open) hostConn.send({ type: 'DRAW' });
-      return;
-    }
-    const drawn = drawTile(mySeat);
-    if (drawn && getValidSides(drawn).length > 0) {
-      showToast(`Comprou ${drawn.a}|${drawn.b} — pode jogar!`);
-    }
+    playRoundEndSound(winningTeam);
+    vibrate(winningTeam === null ? 20 : [30, 40, 30]);
+    renderAll();
     broadcastState();
   }
 
-  function sendOrPass() {
-    if (onlineRole === 'guest') {
-      if (hostConn && hostConn.open) hostConn.send({ type: 'PASS' });
-      return;
-    }
-    passTurn(mySeat);
+  function openRoundModal() {
+    if (!roundResult) return;
+    if (onlineRole === 'guest') return;
+    roundModalOpen = true;
+    renderAll();
+    broadcastState();
   }
 
+  function renderRoundOverlays() {
+    const hasResult = Boolean(roundResult);
+
+    // Faixa de fim de rodada (some quando o resumo abre)
+    if (hasResult && !roundModalOpen) {
+      roundBannerTitle.textContent = roundResult.bannerTitle;
+      roundBannerDesc.textContent = roundResult.bannerDesc;
+      roundBanner.hidden = false;
+      const isGuest = onlineRole === 'guest';
+      roundBannerBtn.hidden = isGuest;
+      roundBannerWait.hidden = !isGuest;
+    } else {
+      roundBanner.hidden = true;
+    }
+
+    // Modal de resumo
+    if (hasResult && roundModalOpen) {
+      const r = roundResult;
+      modalTitle.textContent = r.finalTitle;
+      modalDesc.textContent = r.finalDesc;
+      modalSummary.innerHTML = '';
+
+      if (r.reason === 'trancado') {
+        const totals = document.createElement('div');
+        totals.className = 'summary-totals';
+        r.teamLines.forEach(l => {
+          const chip = document.createElement('span');
+          chip.className = 'summary-total-chip' + (r.winningTeam === l.team ? ' winner' : '');
+          chip.textContent = `${l.name}: ${l.handSum} pts em mãos`;
+          totals.appendChild(chip);
+        });
+        modalSummary.appendChild(totals);
+      }
+
+      r.perPlayer.forEach(pl => {
+        const row = document.createElement('div');
+        row.className = 'summary-row' + (r.winningTeam !== null && pl.team === r.winningTeam ? ' winner' : '');
+        const left = document.createElement('div');
+        left.className = 'summary-left';
+        const strong = document.createElement('strong');
+        strong.textContent = pl.name;
+        left.appendChild(strong);
+        const meta = document.createElement('span');
+        meta.className = 'summary-name-meta';
+        meta.textContent = `(${pl.sum} pts${mode === '2v2' ? ` · ${getTeamDisplay(pl.team)}` : ''})`;
+        left.appendChild(meta);
+        const right = document.createElement('div');
+        right.className = 'mini-tiles-row';
+        if (pl.tiles.length === 0) {
+          const badge = document.createElement('span');
+          badge.className = 'pip-chip';
+          badge.style.background = 'var(--gold)';
+          badge.textContent = 'BATEU';
+          right.appendChild(badge);
+        } else {
+          pl.tiles.forEach(t => {
+            const chip = document.createElement('span');
+            chip.className = 'pip-chip';
+            chip.textContent = `${t.a}|${t.b}`;
+            right.appendChild(chip);
+          });
+        }
+        row.appendChild(left);
+        row.appendChild(right);
+        modalSummary.appendChild(row);
+      });
+
+      if (!r.matchOver) {
+        const scoreChips = document.createElement('div');
+        scoreChips.className = 'summary-totals';
+        r.teamLines.forEach(l => {
+          const chip = document.createElement('span');
+          chip.className = 'summary-total-chip';
+          chip.textContent = `${l.name}: ${l.score} pt${l.score === 1 ? '' : 's'} no placar`;
+          scoreChips.appendChild(chip);
+        });
+        modalSummary.appendChild(scoreChips);
+      }
+
+      roundModal.classList.add('open');
+      const isGuest = onlineRole === 'guest';
+      modalNextBtn.style.display = isGuest ? 'none' : 'inline-flex';
+      if (r.matchOver) {
+        modalNextBtn.textContent = 'Jogar novamente';
+        modalNewMatchBtn.style.display = 'none';
+      } else {
+        modalNextBtn.textContent = 'Próxima rodada';
+        modalNewMatchBtn.style.display = isGuest ? 'none' : 'inline-flex';
+      }
+    } else {
+      roundModal.classList.remove('open');
+    }
+  }
+
+  // ===================== Renderização =====================
   function renderScoreboard() {
     const myTeam = players[mySeat] ? players[mySeat].team : 0;
     const activeTeam = players[currentSeat] ? players[currentSeat].team : -1;
@@ -2988,6 +3092,7 @@
         const lbl = document.createElement('span');
         lbl.className = 'score-label';
         lbl.textContent = p.id === mySeat ? 'VC' : p.short;
+        lbl.title = p.name;
         const val = document.createElement('span');
         val.className = 'score-val';
         val.textContent = scores[p.team] || 0;
@@ -2999,17 +3104,22 @@
     }
 
     scoreboardEl.classList.remove('multi');
-    if (!document.getElementById('val-team-0')) {
-      scoreboardEl.innerHTML = `
-        <div class="score-team" id="score-team-0">
-          <span class="score-label" id="label-team-0">Você</span>
-          <span class="score-val" id="val-team-0">0</span>
-        </div>
-        <span class="score-sep">×</span>
-        <div class="score-team" id="score-team-1">
-          <span class="score-val" id="val-team-1">0</span>
-          <span class="score-label" id="label-team-1">CPU</span>
-        </div>`;
+    if (!scoreboardEl.querySelector('#val-team-0')) {
+      scoreboardEl.innerHTML = '';
+      const t0 = document.createElement('div');
+      t0.className = 'score-team'; t0.id = 'score-team-0';
+      const l0 = document.createElement('span'); l0.className = 'score-label'; l0.id = 'label-team-0';
+      const v0 = document.createElement('span'); v0.className = 'score-val'; v0.id = 'val-team-0';
+      t0.appendChild(l0); t0.appendChild(v0);
+      const sep = document.createElement('span'); sep.className = 'score-sep'; sep.textContent = '×';
+      const t1 = document.createElement('div');
+      t1.className = 'score-team'; t1.id = 'score-team-1';
+      const v1 = document.createElement('span'); v1.className = 'score-val'; v1.id = 'val-team-1';
+      const l1 = document.createElement('span'); l1.className = 'score-label'; l1.id = 'label-team-1';
+      t1.appendChild(v1); t1.appendChild(l1);
+      scoreboardEl.appendChild(t0);
+      scoreboardEl.appendChild(sep);
+      scoreboardEl.appendChild(t1);
     }
     const t0 = document.getElementById('score-team-0');
     const t1 = document.getElementById('score-team-1');
@@ -3022,8 +3132,9 @@
     v0.textContent = scores[myTeam] || 0;
     v1.textContent = scores[oppTeam] || 0;
     if (mode === '2j' || mode === '1v1') {
+      const opp = players.find(p => p.team === oppTeam);
       l0.textContent = 'Você';
-      l1.textContent = onlineRole ? (players[1 - mySeat]?.name || 'Rival') : 'CPU';
+      l1.textContent = onlineRole ? ((opp && opp.name) || 'Rival') : 'CPU';
     } else {
       l0.textContent = 'Nós';
       l1.textContent = 'Eles';
@@ -3040,10 +3151,11 @@
       opps.push(players[(mySeat + i) % players.length]);
     }
     opps.forEach(p => {
-      const badge = document.createElement('div');
       const isTurn = roundActive && currentSeat === p.id;
       const isPartner = p.team === myTeam;
-      badge.className = 'seat-badge' + (isTurn ? ' turn' : '') + (isPartner ? ' partner' : '');
+      const offline = onlineRole === 'host' && p.id !== mySeat && Boolean(seatTokens[p.id]) && !guestConns[p.id];
+      const badge = document.createElement('div');
+      badge.className = 'seat-badge' + (isTurn ? ' turn' : '') + (isPartner ? ' partner' : '') + (offline ? ' offline' : '');
 
       const avatar = document.createElement('div');
       avatar.className = 'seat-avatar' + (isPartner ? '' : ' opp');
@@ -3056,13 +3168,17 @@
       nameEl.textContent = p.name;
       const subEl = document.createElement('span');
       subEl.className = 'seat-sub';
-      subEl.textContent = `${p.hand.length} ${p.hand.length === 1 ? 'peça' : 'peças'}`;
+      const count = p.id === mySeat ? p.hand.length : (p.hand ? p.hand.length : 0);
+      let sub = `${count} ${count === 1 ? 'peça' : 'peças'}`;
+      if (offline) sub += ' · reconectando…';
+      else if (isTurn && isCpuControlledSeat(p.id)) sub += ' · pensando…';
+      subEl.textContent = sub;
       info.appendChild(nameEl);
       info.appendChild(subEl);
 
       const miniHand = document.createElement('div');
       miniHand.className = 'mini-hand';
-      for (let i = 0; i < Math.min(p.hand.length, 7); i++) {
+      for (let i = 0; i < Math.min(count, 7); i++) {
         const back = document.createElement('span');
         back.className = 'mini-back';
         miniHand.appendChild(back);
@@ -3089,36 +3205,94 @@
     }
   }
 
-  function renderHandAndControls() {
+  function statusInfo() {
     const human = players[mySeat];
-    if (!human) return;
+    if (!human) return { dot: '', text: 'Aguardando jogadores…' };
+    const isHumanTurn = isLocalHumanTurn();
+    const showTimer = onlineRole !== null && roundActive && turnTimerEnabled;
+    const timerText = showTimer ? ` · ${Math.max(0, Math.ceil(getTurnRemainingMs() / 1000))}s` : '';
+
+    if (!roundActive) {
+      if (board.length === 0) {
+        if (roundResult) return { dot: '', text: roundModalOpen ? 'Rodada encerrada' : 'Veja o resultado da rodada' };
+        if (matchInProgress) return { dot: '', text: `Pronto para continuar — rodada ${roundNumber}/${ROUNDS_PER_MATCH}` };
+        return { dot: '', text: 'Pronto para começar' };
+      }
+      return { dot: '', text: 'Rodada encerrada' };
+    }
+    if (isHumanTurn) {
+      const playable = getPlayableTiles(human.hand);
+      if (selectedTileId !== null) return { dot: 'you', text: `Escolha em qual ponta jogar${timerText}` };
+      if (playable.length > 0) return { dot: 'you', text: (board.length === 0 ? 'Sua vez — inicie a rodada' : 'Sua vez de jogar') + timerText };
+      if (boneyard.length > 0) return { dot: 'you', text: `Sem encaixe — compre do monte${timerText}` };
+      return { dot: 'you', text: `Sem encaixe — passe a vez${timerText}` };
+    }
+    const cur = players[currentSeat];
+    if (cur && isCpuControlledSeat(currentSeat)) return { dot: 'cpu', text: `${cur.name} está pensando…${timerText}` };
+    return { dot: 'cpu', text: `Vez de ${cur ? cur.name : '…'}…${timerText}` };
+  }
+
+  function renderStatus() {
+    const info = statusInfo();
+    statusDot.className = 'status-dot' + (info.dot ? ` ${info.dot}` : '');
+    statusText.textContent = info.text;
+  }
+
+  function sortHand() {
+    const h = players[mySeat] && players[mySeat].hand;
+    if (!h || h.length < 2) return;
+    h.sort((x, y) => (Math.max(y.a, y.b) - Math.max(x.a, x.b)) || ((y.a + y.b) - (x.a + x.b)) || (y.a - x.a) || (y.id - x.id));
+    renderHandAndControls();
+    showToast('Mão organizada', 900);
+  }
+
+  function makeMiniBtn(label, onClick, title) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-action btn-mini btn-muted';
+    b.textContent = label;
+    if (title) b.title = title;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderHandAndControls() {
+    renderStatus();
+    const human = players[mySeat];
+    if (!human) {
+      playerHandEl.innerHTML = '';
+      dockActions.innerHTML = '';
+      return;
+    }
     const isHumanTurn = isLocalHumanTurn();
     const playable = isHumanTurn ? getPlayableTiles(human.hand) : [];
 
-    // Status line
-    if (!roundActive) {
-      statusDot.className = 'status-dot';
-      statusText.textContent = board.length === 0 ? 'Pronto para começar' : 'Rodada encerrada';
-    } else if (isHumanTurn) {
-      statusDot.className = 'status-dot you';
-      if (selectedTileId !== null) {
-        statusText.textContent = 'Escolha em qual ponta jogar';
-      } else if (playable.length > 0) {
-        statusText.textContent = board.length === 0 ? 'Sua vez — inicie a rodada' : 'Sua vez de jogar';
-      } else if (boneyard.length > 0) {
-        statusText.textContent = 'Sem encaixe — compre do monte';
-      } else {
-        statusText.textContent = 'Sem encaixe — passe a vez';
-      }
-    } else {
-      statusDot.className = 'status-dot cpu';
-      statusText.textContent = `Vez de ${players[currentSeat].name}…`;
-    }
-
-    // Dock action buttons
+    // Botões de ação
     dockActions.innerHTML = '';
-    if (isHumanTurn && selectedTileId !== null) {
+    const selectedTile = selectedTileId !== null ? human.hand.find(t => t.id === selectedTileId) : null;
+    if (isHumanTurn && selectedTile) {
+      const sides = getValidSides(selectedTile);
+      const ends = getOpenEnds();
+      if (sides.includes('left') && ends) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-action btn-gold';
+        b.textContent = `← Ponta ${ends.left}`;
+        b.title = `Jogar na ponta esquerda (${ends.left})`;
+        b.addEventListener('click', () => sendOrPlay(selectedTile.id, 'left'));
+        dockActions.appendChild(b);
+      }
+      if (sides.includes('right') && ends) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-action btn-gold';
+        b.textContent = `Ponta ${ends.right} →`;
+        b.title = `Jogar na ponta direita (${ends.right})`;
+        b.addEventListener('click', () => sendOrPlay(selectedTile.id, 'right'));
+        dockActions.appendChild(b);
+      }
       const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
       cancelBtn.className = 'btn-action btn-muted';
       cancelBtn.textContent = 'Cancelar';
       cancelBtn.addEventListener('click', () => {
@@ -3129,20 +3303,24 @@
     } else if (isHumanTurn && playable.length === 0) {
       if (boneyard.length > 0) {
         const buyBtn = document.createElement('button');
+        buyBtn.type = 'button';
         buyBtn.className = 'btn-action btn-gold';
         buyBtn.textContent = `Comprar (${boneyard.length})`;
         buyBtn.addEventListener('click', () => sendOrDraw());
         dockActions.appendChild(buyBtn);
       } else {
         const passBtn = document.createElement('button');
+        passBtn.type = 'button';
         passBtn.className = 'btn-action btn-gold';
         passBtn.textContent = 'Passar a vez';
         passBtn.addEventListener('click', () => sendOrPass());
         dockActions.appendChild(passBtn);
       }
     }
+    if (human.hand.length > 1) dockActions.appendChild(makeMiniBtn('Organizar', sortHand, 'Ordenar as peças da mão'));
+    dockActions.appendChild(makeMiniBtn('Histórico', openHistory, 'Ver jogadas, compras e passes da rodada'));
 
-    // Hand tiles
+    // Peças da mão
     playerHandEl.innerHTML = '';
     human.hand.forEach(tile => {
       const sides = isHumanTurn ? getValidSides(tile) : [];
@@ -3154,57 +3332,1477 @@
       else extra += ' disabled';
 
       const el = createTileEl(tile.a, tile.b, 'vertical', extra);
+      el.dataset.tileId = String(tile.id);
       el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', `Peça ${tile.a} e ${tile.b}`);
-      el.addEventListener('click', () => {
+      el.setAttribute('aria-label', `Peça ${tile.a} e ${tile.b}${isPlayable ? ' (jogável)' : ''}`);
+      el.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      el.setAttribute('aria-disabled', isPlayable ? 'false' : 'true');
+      el.tabIndex = isPlayable ? 0 : -1;
+      const activate = () => {
         if (!isPlayable) return;
         ensureAudio();
         if (sides.length === 1) {
           sendOrPlay(tile.id, sides[0]);
         } else {
-          // Fits both left and right different ends
           selectedTileId = isSelected ? null : tile.id;
           renderAll();
+        }
+      };
+      el.addEventListener('click', activate);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          activate();
         }
       });
       playerHandEl.appendChild(el);
     });
   }
 
+  // ===================== Layout do tabuleiro (serpentina) =====================
+  function layoutAndRenderBoard() {
+    boardStage.querySelectorAll('.end-target').forEach(el => el.remove());
+
+    if (board.length === 0) {
+      boardStage.querySelectorAll('.board-tile').forEach(el => el.remove());
+      boardEmptyMsg.style.display = 'flex';
+      if (roundActive) {
+        emptyMsgSub.textContent = 'Toque em uma peça destacada para iniciar.';
+        btnHomeStart.style.display = 'none';
+      } else if (matchInProgress && onlineRole === null) {
+        emptyMsgSub.textContent = `Partida em andamento — rodada ${roundNumber} de ${ROUNDS_PER_MATCH}. Toque para continuar de onde parou.`;
+        btnHomeStart.textContent = `Continuar partida (rodada ${roundNumber}/${ROUNDS_PER_MATCH})`;
+        btnHomeStart.style.display = 'inline-flex';
+      } else {
+        emptyMsgSub.textContent = `Partida de ${ROUNDS_PER_MATCH} rodadas. Toque abaixo para sortear quem começa ou clique em Online para jogar com amigos.`;
+        btnHomeStart.textContent = 'Iniciar partida (Sorteio)';
+        btnHomeStart.style.display = onlineRole === 'guest' ? 'none' : 'inline-flex';
+      }
+      openEndsChip.style.visibility = 'hidden';
+      boardStage.style.width = '1px';
+      boardStage.style.height = '1px';
+      boardStage.style.transform = 'scale(1)';
+      return;
+    }
+
+    boardEmptyMsg.style.display = 'none';
+    const ends = getOpenEnds();
+    openEndsChip.style.visibility = 'visible';
+    hudRound.textContent = `Rodada ${roundNumber}/${ROUNDS_PER_MATCH}`;
+    hudLeft.textContent = ends.left;
+    hudRight.textContent = ends.right;
+
+    // Geometria base (px antes da auto-escala)
+    const U = 34; // lado curto da peça
+    const L = U * 2; // lado longo da peça
+    const GAP = 3;
+
+    const wrapRect = boardWrap.getBoundingClientRect();
+    const isNarrow = wrapRect.width < 520;
+    const availW = Math.max(180, wrapRect.width - (isNarrow ? 22 : 48));
+    const availH = Math.max(140, wrapRect.height - (isNarrow ? 52 : 64));
+
+    const maxRowLen = isNarrow
+      ? Math.max(L * 2.6, Math.min(availW * 0.95, L * 4.2))
+      : Math.max(L * 4.5, Math.min(availW * 1.1, L * 8.5));
+
+    const placed = [];
+    let cx = 0;
+    let cy = 0;
+    let dir = 1; // 1 = esquerda->direita, -1 = direita->esquerda
+    let rowLen = 0;
+    let turning = false; // logo após posicionar uma peça vertical conectora
+
+    for (let i = 0; i < board.length; i++) {
+      const entry = board[i];
+      const { leftVal, rightVal, isDouble } = entry;
+
+      const isEnd = (i === 0 || i === board.length - 1);
+      const wantTurn = !isEnd && !turning && !isDouble && rowLen >= maxRowLen;
+
+      if (wantTurn) {
+        const w = U;
+        const h = L;
+        const prev = placed[placed.length - 1];
+        const x = dir === 1 ? (prev.x + prev.w - w) : prev.x;
+        const y = prev.y + prev.h + GAP;
+        placed.push({
+          entry, x, y, w, h,
+          orientation: 'vertical',
+          valA: leftVal,
+          valB: rightVal,
+          dirAtTile: dir
+        });
+        cx = dir === 1 ? x : (x + w);
+        cy = y + h + GAP;
+        dir = -dir;
+        rowLen = 0;
+        turning = true;
+        continue;
+      }
+
+      if (turning) {
+        const prev = placed[placed.length - 1];
+        const w = isDouble ? U : L;
+        const h = isDouble ? L : U;
+        const x = dir === 1 ? prev.x : (prev.x + prev.w - w);
+        const valA = dir === 1 ? leftVal : rightVal;
+        const valB = dir === 1 ? rightVal : leftVal;
+        placed.push({
+          entry, x, y: prev.y + prev.h + GAP, w, h,
+          orientation: isDouble ? 'vertical' : 'horizontal',
+          valA, valB,
+          dirAtTile: dir
+        });
+        cx = dir === 1 ? (x + w + GAP) : (x - GAP);
+        cy = prev.y + prev.h + GAP + h / 2;
+        rowLen = w + GAP;
+        turning = false;
+        continue;
+      }
+
+      const orientation = isDouble ? 'vertical' : 'horizontal';
+      const w = isDouble ? U : L;
+      const h = isDouble ? L : U;
+      let x, y;
+
+      if (i === 0) {
+        x = 0;
+        y = -h / 2;
+        cx = w + GAP;
+        cy = 0;
+      } else {
+        x = dir === 1 ? cx : (cx - w);
+        y = cy - h / 2;
+        cx = dir === 1 ? (x + w + GAP) : (x - GAP);
+      }
+
+      const valA = dir === 1 ? leftVal : rightVal;
+      const valB = dir === 1 ? rightVal : leftVal;
+
+      placed.push({ entry, x, y, w, h, orientation, valA, valB, dirAtTile: dir });
+      rowLen += w + GAP;
+    }
+
+    // Caixa delimitadora
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    placed.forEach(p => {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x + p.w > maxX) maxX = p.x + p.w;
+      if (p.y + p.h > maxY) maxY = p.y + p.h;
+    });
+
+    const pad = 54;
+    const totalW = (maxX - minX) + pad * 2;
+    const totalH = (maxY - minY) + pad * 2;
+
+    boardStage.style.width = `${totalW}px`;
+    boardStage.style.height = `${totalH}px`;
+
+    // Reconciliação: reaproveita elementos existentes por id; só a peça nova anima
+    const existing = new Map();
+    boardStage.querySelectorAll('.board-tile').forEach(el => existing.set(el.dataset.tileId, el));
+    const usedIds = new Set();
+
+    placed.forEach(p => {
+      const tileId = String(p.entry.tile.id);
+      usedIds.add(tileId);
+      const sig = `${p.valA}|${p.valB}|${p.orientation}`;
+      const isLast = p.entry.tile.id === lastPlayedTileId;
+      let el = existing.get(tileId);
+      let isNew = false;
+      if (!el) {
+        el = document.createElement('div');
+        el.dataset.tileId = tileId;
+        isNew = true;
+        boardStage.appendChild(el);
+      }
+      const sigChanged = el.dataset.sig !== sig;
+      if (sigChanged) {
+        fillTileEl(el, p.valA, p.valB, p.orientation);
+        el.dataset.tileId = tileId;
+        el.dataset.sig = sig;
+      }
+      el.style.left = `${p.x - minX + pad}px`;
+      el.style.top = `${p.y - minY + pad}px`;
+      el.style.width = `${p.w}px`;
+      el.style.height = `${p.h}px`;
+      el.classList.toggle('last-played', isLast);
+      if (!isLast) {
+        el.classList.remove('drop-anim');
+      } else if (isNew || sigChanged) {
+        el.classList.remove('drop-anim');
+        void el.offsetWidth;
+        el.classList.add('drop-anim');
+      }
+    });
+    existing.forEach((el, id) => {
+      if (!usedIds.has(id)) el.remove();
+    });
+
+    // Se o jogador local selecionou uma peça que encaixa nas duas pontas, mostra alvos clicáveis
+    if (roundActive && isLocalHumanTurn() && selectedTileId !== null) {
+      const tile = players[mySeat].hand.find(t => t.id === selectedTileId);
+      if (tile) {
+        const sides = getValidSides(tile);
+        if (sides.includes('left')) {
+          const first = placed[0];
+          const target = document.createElement('button');
+          target.className = 'end-target';
+          target.type = 'button';
+          target.textContent = ends.left;
+          target.title = `Jogar na ponta esquerda (${ends.left})`;
+          target.setAttribute('aria-label', `Jogar na ponta esquerda (${ends.left})`);
+          const tw = 42, th = 32;
+          target.style.width = `${tw}px`;
+          target.style.height = `${th}px`;
+          target.style.left = `${(first.x - minX + pad) - tw - 6}px`;
+          target.style.top = `${(first.y - minY + pad) + first.h / 2 - th / 2}px`;
+          target.addEventListener('click', () => sendOrPlay(tile.id, 'left'));
+          boardStage.appendChild(target);
+        }
+        if (sides.includes('right')) {
+          const last = placed[placed.length - 1];
+          const target = document.createElement('button');
+          target.className = 'end-target';
+          target.type = 'button';
+          target.textContent = ends.right;
+          target.title = `Jogar na ponta direita (${ends.right})`;
+          target.setAttribute('aria-label', `Jogar na ponta direita (${ends.right})`);
+          const tw = 42, th = 32;
+          target.style.width = `${tw}px`;
+          target.style.height = `${th}px`;
+          if (last.dirAtTile === 1) {
+            target.style.left = `${(last.x - minX + pad) + last.w + 6}px`;
+          } else {
+            target.style.left = `${(last.x - minX + pad) - tw - 6}px`;
+          }
+          target.style.top = `${(last.y - minY + pad) + last.h / 2 - th / 2}px`;
+          target.addEventListener('click', () => sendOrPlay(tile.id, 'right'));
+          boardStage.appendChild(target);
+        }
+      }
+    }
+
+    // Auto-escala para caber no tabuleiro sem cortes
+    const scaleX = availW / totalW;
+    const scaleY = availH / totalH;
+    const scale = Math.min(1.15, Math.max(0.28, Math.min(scaleX, scaleY)));
+    boardStage.style.transform = `scale(${scale.toFixed(3)})`;
+  }
+
   function renderAll() {
+    hudRound.textContent = `Rodada ${roundNumber}/${ROUNDS_PER_MATCH}`;
     renderScoreboard();
     renderOpponents();
     renderBoneyard();
     layoutAndRenderBoard();
     renderHandAndControls();
+    renderRoundOverlays();
   }
 
-  // --- Event Listeners ---
-  btnMode.addEventListener('click', () => {
-    const order = ['2j', '3j', '4j', '2v2'];
-    const cur = order.indexOf(mode);
-    mode = order[(cur + 1) % order.length];
-    setupPlayers();
+  // ===================== Online (P2P / PeerJS) =====================
+  let guestJoinName = 'Jogador';
+  let guestInitialAttempts = 0;
+  let lastGuestFailureAt = 0;
+  let rejoinPending = null; // { code, token, name } — reconexão automática após recarregar a página
+  const REJOIN_KEY = 'domino-rejoin-v2';
+
+  function clearRejoinSession() {
+    rejoinPending = null;
+    try { sessionStorage.removeItem(REJOIN_KEY); } catch (_) {}
+  }
+
+  function saveRejoinSession() {
+    if (onlineRole !== 'guest') return;
+    try {
+      sessionStorage.setItem(REJOIN_KEY, JSON.stringify({ code: onlineRoomCode, token: myToken, name: store.name }));
+    } catch (_) {}
+  }
+
+  function abortRejoin(msg) {
+    rejoinPending = null;
+    try { sessionStorage.removeItem(REJOIN_KEY); } catch (_) {}
+    joiningInProgress = false;
+    btnJoinRoom.disabled = false;
+    const c = hostConn;
+    hostConn = null;
+    if (c) { try { c.close(); } catch (_) {} }
+    destroyPeer();
+    hideReconnectBanner();
+    if (msg) showToast(msg, 3200);
+  }
+
+  function scheduleRejoinFromSession() {
+    let raw = null;
+    try { raw = sessionStorage.getItem(REJOIN_KEY); } catch (_) {}
+    if (!raw) return;
+    let data = null;
+    try { data = JSON.parse(raw); } catch (_) {}
+    if (!data || !data.code || !data.token) { try { sessionStorage.removeItem(REJOIN_KEY); } catch (_) {} return; }
+    rejoinPending = { code: String(data.code), token: String(data.token), name: sanitizeName(data.name || store.name) };
+    setTimeout(startRejoinFromSession, 450);
+  }
+
+  async function startRejoinFromSession() {
+    if (!rejoinPending) return;
+    if (onlineRole !== null || joiningInProgress) { rejoinPending = null; return; }
+    const pend = rejoinPending;
+    showReconnectBanner(`Reconectando à sala ${pend.code}…`);
+    const ok = await ensurePeerLoaded().catch(() => false);
+    if (!ok) { abortRejoin('Sem internet para reconectar à sala. Você voltou ao jogo local.'); return; }
+    if (!rejoinPending || onlineRole !== null || joiningInProgress) { if (rejoinPending) rejoinPending = null; return; }
+    destroyPeer(); // limpa qualquer estado anterior; não apaga a sessão de rejoin
+    showReconnectBanner(`Reconectando à sala ${pend.code}…`);
+    joiningInProgress = true;
+    guestInitialAttempts = 0;
+    guestJoinName = pend.name;
+    store.name = pend.name;
+    onlineRoomCode = pend.code;
+    myToken = pend.token;
+    mySeat = 0;
+    btnJoinRoom.disabled = true;
+    let p;
+    try {
+      p = new Peer(undefined, PEER_CONFIG);
+    } catch (e) {
+      abortRejoin('Não foi possível reconectar à sala. Você voltou ao jogo local.');
+      return;
+    }
+    peer = p;
+    attachGuestPeerHandlers(p);
+    p.on('open', () => {
+      if (peer !== p || !joiningInProgress) return;
+      attemptGuestConnect(pend.code, pend.name);
+    });
+  }
+
+  function sendMsg(conn, msg) {
+    if (!conn || !conn.open) return false;
+    try {
+      conn.send(Object.assign({ v: PROTOCOL_VERSION }, msg));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setOnlineError(msg, isOk = false) {
+    setText(onlineMsg, msg);
+    onlineMsg.classList.toggle('ok', isOk);
+  }
+
+  function setOnlineBadge() {
+    const connected = onlineRole !== null;
+    btnOnline.classList.toggle('connected', connected);
+    onlineDot.classList.toggle('live', connected);
+    onlineBtnLabel.textContent = connected ? (onlineRoomCode || 'Sala') : 'Online';
+    btnMode.disabled = connected;
+    btnMode.style.opacity = connected ? '0.45' : '1';
+    updateCpuBtnLabel();
+  }
+
+  function renderLobbyIfOpen() {
+    if (onlineModal.classList.contains('open')) renderLobby();
+  }
+
+  function copyRoomCode() {
+    const text = onlineRoomCode;
+    if (!text) return;
+    const done = () => {
+      btnCopyCode.textContent = 'Copiado!';
+      setTimeout(() => { btnCopyCode.textContent = 'Copiar'; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    if (cb) cb();
+  }
+
+  // ---------- Lobby (host e convidado) ----------
+  function renderLobby() {
+    onlineSetupView.style.display = 'none';
+    onlineLobbyView.style.display = 'block';
+    lobbyCodeDisplay.textContent = onlineRoomCode || '----';
+    lobbyList.innerHTML = '';
+
+    const isHostView = onlineRole === 'host';
+    players.forEach(p => {
+      const occupied = isHostView ? (p.id === mySeat || Boolean(guestConns[p.id])) : Boolean(p.occupied);
+      const offline = isHostView ? (Boolean(seatTokens[p.id]) && !guestConns[p.id]) : Boolean(p.disconnected);
+      const isHostSeat = isHostView ? p.id === mySeat : Boolean(p.isHost);
+      const row = document.createElement('div');
+      row.className = 'lobby-seat' + (occupied ? ' filled' : '');
+
+      const left = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = p.name;
+      left.appendChild(strong);
+      const meta = document.createElement('span');
+      meta.style.cssText = 'color:var(--text-muted);font-size:0.74rem';
+      let roleText = '';
+      if (p.id === mySeat) roleText = mode === '2v2' ? `Você · ${p.team === 0 ? 'Dupla A' : 'Dupla B'}` : 'Você';
+      else if (mode === '2v2') roleText = p.team === 0 ? 'Dupla A' : 'Dupla B';
+      meta.textContent = roleText ? ` · ${roleText}` : '';
+      left.appendChild(meta);
+
+      const badge = document.createElement('span');
+      badge.className = 'lobby-badge';
+      if (isHostSeat) {
+        badge.classList.add('host');
+        badge.textContent = p.id === mySeat ? 'Você · Host' : 'Host';
+      } else if (occupied) {
+        badge.classList.add('online');
+        badge.textContent = p.id === mySeat ? 'Você' : 'Online';
+      } else if (offline) {
+        badge.textContent = 'Reconectando…';
+      } else {
+        badge.textContent = fillWithCpu ? 'CPU' : 'Livre';
+      }
+
+      row.appendChild(left);
+      row.appendChild(badge);
+      lobbyList.appendChild(row);
+    });
+
+    const connectedCount = players.filter(p => isHostView ? (p.id === mySeat || Boolean(guestConns[p.id])) : Boolean(p.occupied)).length;
+    const total = players.length;
+    const allFilled = connectedCount >= total;
+    if (isHostView) {
+      lobbySubtitle.textContent = `Código da sala (${getModeLabel(mode)} · ${connectedCount}/${total} online):`;
+      btnStartOnline.style.display = 'inline-flex';
+      if (onlineGameStarted) {
+        btnStartOnline.disabled = false;
+        btnStartOnline.style.opacity = '1';
+        btnStartOnline.textContent = 'Voltar ao jogo';
+        lobbyStatusMsg.textContent = 'Partida em andamento.';
+      } else if (!fillWithCpu && !allFilled) {
+        btnStartOnline.disabled = true;
+        btnStartOnline.style.opacity = '0.5';
+        btnStartOnline.textContent = `Aguardando (${connectedCount}/${total})`;
+        lobbyStatusMsg.textContent = 'Modo sem CPU: esperando todos os jogadores entrarem.';
+      } else {
+        btnStartOnline.disabled = false;
+        btnStartOnline.style.opacity = '1';
+        btnStartOnline.textContent = 'Iniciar partida';
+        lobbyStatusMsg.textContent = allFilled ? 'Todos os jogadores entraram!' : 'Pronto para iniciar! Lugares vazios usam CPU.';
+      }
+    } else {
+      lobbySubtitle.textContent = `Conectado à sala (${getModeLabel(mode)} · ${connectedCount}/${total} online):`;
+      btnStartOnline.style.display = 'none';
+      lobbyStatusMsg.textContent = onlineGameStarted ? 'Partida em andamento.' : 'Aguardando o anfitrião iniciar…';
+    }
+  }
+
+  // ---------- Host: estado / backup ----------
+  function getSuccessorSeat() {
+    let best = null;
+    Object.keys(guestConns).forEach((seatStr) => {
+      const seatId = Number(seatStr);
+      const conn = guestConns[seatId];
+      const p = players[seatId];
+      if (!conn || !conn.open || !p || seatId === mySeat) return;
+      if (best === null || seatId < best) best = seatId;
+    });
+    return best;
+  }
+
+  function serializeFullState() {
+    return deepCopy({
+      mode, fillWithCpu,
+      scores, roundNumber, lastWinnerSeat,
+      players: players.map(p => ({ id: p.id, name: p.name, short: p.short, team: p.team, isHuman: p.isHuman, hand: p.hand })),
+      boneyard, board, currentSeat, consecutivePasses,
+      lastPlayedTileId, lastWinningTile,
+      roundActive, onlineGameStarted,
+      moveHistory, roundResult, roundModalOpen,
+      turnTimerEnabled,
+      seatTokens,
+      drawState: lastDrawState && lastDrawState.open ? lastDrawState : { open: false },
+      hostSeat: mySeat
+    });
+  }
+
+  function restoreFullState(st) {
+    mode = st.mode || mode;
+    fillWithCpu = st.fillWithCpu !== false;
+    scores = Array.isArray(st.scores) ? st.scores.slice() : scores;
+    roundNumber = st.roundNumber || 1;
+    lastWinnerSeat = st.lastWinnerSeat;
+    players = (st.players || []).map(p => ({
+      id: p.id, name: p.name, short: p.short, team: p.team, isHuman: Boolean(p.isHuman),
+      hand: (p.hand || []).map(t => ({ id: t.id, a: t.a, b: t.b }))
+    }));
+    boneyard = (st.boneyard || []).map(t => ({ id: t.id, a: t.a, b: t.b }));
+    board = (st.board || []).map(e => ({
+      tile: { id: e.tile.id, a: e.tile.a, b: e.tile.b },
+      leftVal: e.leftVal, rightVal: e.rightVal, isDouble: Boolean(e.isDouble)
+    }));
+    currentSeat = st.currentSeat || 0;
+    consecutivePasses = st.consecutivePasses || 0;
+    lastPlayedTileId = st.lastPlayedTileId;
+    lastWinningTile = st.lastWinningTile ? { ...st.lastWinningTile } : null;
+    roundActive = Boolean(st.roundActive);
+    onlineGameStarted = Boolean(st.onlineGameStarted);
+    moveHistory = (st.moveHistory || []).map(h => ({ text: h.text, kind: h.kind }));
+    roundResult = st.roundResult ? deepCopy(st.roundResult) : null;
+    roundModalOpen = Boolean(st.roundModalOpen);
+    turnTimerEnabled = Boolean(st.turnTimerEnabled);
+    seatTokens = { ...(st.seatTokens || {}) };
+    selectedTileId = null;
+    turnDeadline = 0;
+    turnAutoBusy = false;
+  }
+
+  function broadcastState() {
+    if (onlineRole !== 'host') return;
+    const succSeat = getSuccessorSeat();
+    const basePlayers = players.map(p => ({
+      id: p.id,
+      name: p.name,
+      short: p.short,
+      team: p.team,
+      isHuman: p.isHuman,
+      isHost: p.id === mySeat,
+      occupied: p.id === mySeat || Boolean(guestConns[p.id]),
+      disconnected: Boolean(seatTokens[p.id]) && !guestConns[p.id],
+      handCount: p.hand.length
+    }));
+    const turnRemainingMs = (roundActive && turnTimerEnabled && turnDeadline) ? Math.max(0, turnDeadline - Date.now()) : 0;
+
+    Object.entries(guestConns).forEach(([seatStr, conn]) => {
+      if (!conn || !conn.open) return;
+      const seatId = Number(seatStr);
+      const payload = {
+        type: 'STATE',
+        mode,
+        fillWithCpu,
+        scores: scores.slice(),
+        roundNumber,
+        lastWinnerSeat,
+        board,
+        boneyardCount: boneyard.length,
+        currentSeat,
+        lastPlayedTileId,
+        roundActive,
+        onlineGameStarted,
+        players: basePlayers,
+        yourHand: players[seatId] ? players[seatId].hand : [],
+        drawState: lastDrawState,
+        roundResult,
+        roundModalOpen,
+        history: moveHistory,
+        turnTimerEnabled,
+        turnRemainingMs,
+        turnSeq,
+        hostSeat: mySeat,
+        isSuccessor: seatId === succSeat
+      };
+      if (seatId === succSeat) payload.backupState = serializeFullState();
+      sendMsg(conn, payload);
+    });
+  }
+
+  // ---------- Host: entrada/saída de convidados e validação ----------
+  function findSeatByToken(token) {
+    if (!token) return null;
+    for (const [seatStr, t] of Object.entries(seatTokens)) {
+      const sid = Number(seatStr);
+      if (t === token && sid !== mySeat && players[sid]) return sid;
+    }
+    return null;
+  }
+
+  function findFreeSeat() {
+    const free = players.find(p => p.id !== mySeat && !guestConns[p.id] && !seatTokens[p.id]);
+    return free ? free.id : null;
+  }
+
+  function startSeatGrace(seatId) {
+    if (seatGraceTimers[seatId]) clearTimeout(seatGraceTimers[seatId]);
+    seatGraceTimers[seatId] = setTimeout(() => {
+      delete seatGraceTimers[seatId];
+      if (guestConns[seatId] || onlineRole !== 'host') return;
+      delete seatTokens[seatId];
+      const pp = players[seatId];
+      if (pp) { pp.isHuman = false; pp.name = cpuNameForSeat(seatId); pp.short = 'IA'; }
+      renderLobbyIfOpen();
+      renderAll();
+      broadcastState();
+    }, SEAT_GRACE_MS);
+  }
+
+  function handleIncomingGuest(conn) {
+    conn.on('error', () => {});
+    conn.on('open', () => {
+      if (onlineRole !== 'host' || !players.length) { try { conn.close(); } catch (_) {} return; }
+      const meta = (conn.metadata && typeof conn.metadata === 'object') ? conn.metadata : {};
+      const token = String(meta.token || '').slice(0, 64);
+      const name = sanitizeName(meta.name || 'Jogador');
+
+      let seatId = findSeatByToken(token);
+      if (seatId === null) seatId = findFreeSeat();
+      if (seatId === null || seatId === mySeat) {
+        sendMsg(conn, { type: 'FULL' });
+        setTimeout(() => { try { conn.close(); } catch (_) {} }, 300);
+        return;
+      }
+      const p = players[seatId];
+      if (!p) { try { conn.close(); } catch (_) {} return; }
+
+      const wasDisconnected = Boolean(seatTokens[seatId]) && !guestConns[seatId];
+      if (seatGraceTimers[seatId]) { clearTimeout(seatGraceTimers[seatId]); delete seatGraceTimers[seatId]; }
+      guestConns[seatId] = conn;
+      if (token) seatTokens[seatId] = token;
+      p.isHuman = true;
+      setPlayerName(seatId, name);
+
+      conn.on('data', (data) => handleHostAction(seatId, data, conn));
+      conn.on('close', () => handleGuestDisconnect(seatId, conn));
+
+      sendMsg(conn, { type: 'WELCOME', seatId, roomCode: onlineRoomCode, mode, fillWithCpu });
+
+      announceToast(wasDisconnected ? `${p.name} reconectou!` : `${p.name} entrou na sala!`);
+      renderLobbyIfOpen();
+      broadcastState();
+      // Se era a vez desse assento (a CPU estava jogando por ele), reinicia o controle do turno
+      if (roundActive && currentSeat === seatId) beginTurn();
+    });
+  }
+
+  function handleGuestDisconnect(seatId, conn) {
+    if (guestConns[seatId] !== conn) return;
+    delete guestConns[seatId];
+    if (onlineRole !== 'host') return;
+    const p = players[seatId];
+    if (!p) return;
+    p.isHuman = false; // CPU assume enquanto o jogador estiver fora
+    announceToast(`${p.name} desconectou (CPU assume) — pode voltar`, 2400);
+    startSeatGrace(seatId);
+    renderLobbyIfOpen();
+    broadcastState();
+    if (roundActive && currentSeat === seatId) beginTurn();
+  }
+
+  function handleHostAction(seatId, msg, conn) {
+    if (onlineRole !== 'host') return;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.v !== PROTOCOL_VERSION) {
+      announceToast('Mensagem de versão incompatível ignorada.', 2200);
+      return;
+    }
+    const p = players[seatId];
+    if (!p || !p.isHuman) return;
+
+    if (msg.type === 'PLAY') {
+      if (!roundActive || seatId !== currentSeat) return;
+      placeTile(seatId, msg.tileId, msg.side);
+      return;
+    }
+    if (msg.type === 'DRAW') {
+      // Só pode comprar quem é da vez, não tem jogada e ainda há peças no monte
+      if (seatId !== currentSeat || !canDraw(seatId)) return;
+      const drawn = drawTile(seatId);
+      if (drawn) broadcastState();
+      return;
+    }
+    if (msg.type === 'PASS') {
+      // Só pode passar quem é da vez, não tem jogada e o monte está vazio
+      if (seatId !== currentSeat || !canPass(seatId)) return;
+      passTurn(seatId);
+      return;
+    }
+    if (msg.type === 'MIGRATE_ACK') {
+      if (conn && typeof conn._onMigrateAck === 'function') conn._onMigrateAck();
+      return;
+    }
+  }
+
+  function createHostPeer(peerId, handlers) {
+    const h = handlers || {};
+    let p;
+    try {
+      p = new Peer(peerId, PEER_CONFIG);
+    } catch (e) {
+      if (h.onError) h.onError(e);
+      return null;
+    }
+    peer = p;
+    p.on('open', () => { if (peer === p && h.onOpen) h.onOpen(); });
+    p.on('connection', (conn) => { if (peer === p) handleIncomingGuest(conn); });
+    // Reconecta ao servidor de sinalização (adiado: durante destroy() o evento
+    // "disconnected" também é emitido antes de _destroyed virar true)
+    p.on('disconnected', () => {
+      if (peer !== p) return;
+      setTimeout(() => {
+        if (peer !== p || !p || p.destroyed) return;
+        try { p.reconnect(); } catch (_) {}
+      }, 1200);
+    });
+    p.on('error', (err) => {
+      if (peer !== p) return;
+      if (err && err.type === 'unavailable-id' && h.onUnavailable) h.onUnavailable(err);
+      else if (err && err.type === 'peer-unavailable') { /* sala de outro peer */ }
+      else if (h.onError) h.onError(err);
+    });
+    return p;
+  }
+
+  async function createOnlineRoom() {
+    if (onlineRole !== null || joiningInProgress) return;
+    clearRejoinSession();
+    btnCreateRoom.disabled = true;
+    setOnlineError('Conectando ao módulo online…', true);
+    const ok = await ensurePeerLoaded();
+    if (!ok) {
+      btnCreateRoom.disabled = false;
+      setOnlineError('Sem acesso à internet aqui. Abra o index.html pelo Google Chrome (fora do visualizador do WhatsApp).');
+      return;
+    }
+    setOnlineError('Criando sala…', true);
+    destroyPeer();
+    btnCreateRoom.disabled = true;
+    mySeat = 0;
+    const hostName = sanitizeName(onlineNameInput.value);
+    store.name = hostName;
+    persist();
+    mode = onlineLobbyMode;
+    onlineRole = 'host';
+    setupPlayers(false, true);
+    setPlayerName(0, hostName);
+    guestConns = {};
+    seatTokens = {};
+    seatGraceTimers = {};
+    onlineGameStarted = false;
+    lastDrawState = { open: false };
+    roundResult = null;
+    roundModalOpen = false;
+    roundActive = false;
+    updateCpuBtnLabel();
+    attemptCreateRoom(0);
+  }
+
+  function attemptCreateRoom(tries) {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    onlineRoomCode = code;
+    const p = createHostPeer(PEER_PREFIX + code, {
+      onOpen: () => {
+        btnCreateRoom.disabled = false;
+        setOnlineBadge();
+        setOnlineError('');
+        renderLobby();
+        showToast(`Sala ${code} criada!`);
+        broadcastState();
+      },
+      onUnavailable: () => {
+        if (tries < 4) {
+          if (peer) { const old = peer; peer = null; try { old.destroy(); } catch (_) {} }
+          attemptCreateRoom(tries + 1);
+        } else {
+          btnCreateRoom.disabled = false;
+          setOnlineError('Código ocupado, tente criar novamente.');
+        }
+      },
+      onError: (err) => {
+        btnCreateRoom.disabled = false;
+        if (err && err.type === 'network') setOnlineError('Instabilidade na rede Wi-Fi. Tentando reconectar…');
+        else setOnlineError('Falha na conexão online. Se estiver no Wi-Fi, teste no 4G/5G.');
+      }
+    });
+    if (!p) {
+      btnCreateRoom.disabled = false;
+      setOnlineError('Erro ao iniciar conexão online.');
+    }
+  }
+
+  // ---------- Convidado: entrada, mensagens, reconexão ----------
+  function attachGuestPeerHandlers(p) {
+    p.on('disconnected', () => {
+      if (peer !== p) return;
+      setTimeout(() => {
+        if (peer !== p || !p || p.destroyed) return;
+        try { p.reconnect(); } catch (_) {}
+      }, 1200);
+    });
+    p.on('error', (err) => {
+      if (peer !== p) return;
+      if (err && err.type === 'peer-unavailable') {
+        handleGuestConnectFailure('unavailable');
+      } else if (err && err.type === 'network') {
+        if (onlineRole === 'guest') startGuestReconnect();
+        else if (joiningInProgress) setOnlineError('Instabilidade na rede. Tentando conectar…', true);
+      } else if (joiningInProgress) {
+        handleGuestConnectFailure('error');
+      }
+    });
+  }
+
+  async function joinOnlineRoom() {
+    if (joiningInProgress || onlineRole !== null) return;
+    clearRejoinSession();
+    setOnlineError('Conectando ao módulo online…', true);
+    const ok = await ensurePeerLoaded();
+    if (!ok) {
+      setOnlineError('Sem acesso à internet aqui. Abra o index.html pelo Google Chrome (fora do visualizador do WhatsApp).');
+      return;
+    }
+    const code = sanitizeRoomCode(onlineCodeInput.value);
+    if (!code || code.length < 4) {
+      setOnlineError('Digite o código de 4 dígitos da sala.');
+      return;
+    }
+    guestJoinName = sanitizeName(onlineNameInput.value);
+    store.name = guestJoinName;
+    persist();
+    destroyPeer();
+    joiningInProgress = true;
+    guestInitialAttempts = 0;
+    btnJoinRoom.disabled = true;
+    myToken = generateToken();
+    onlineRoomCode = code;
+    mySeat = 0;
+    setOnlineError('1/2 Conectando ao servidor…', true);
+    let p;
+    try {
+      p = new Peer(undefined, PEER_CONFIG);
+    } catch (e) {
+      joiningInProgress = false;
+      btnJoinRoom.disabled = false;
+      setOnlineError('Erro ao iniciar conexão online.');
+      return;
+    }
+    peer = p;
+    attachGuestPeerHandlers(p);
+    p.on('open', () => {
+      if (peer !== p || !joiningInProgress) return;
+      setOnlineError(`2/2 Entrando na sala ${code}…`, true);
+      attemptGuestConnect(code, guestJoinName);
+    });
+  }
+
+  function attemptGuestConnect(code, name) {
+    if (!peer || peer.destroyed || onlineRole === 'guest') return;
+    if (hostConn) {
+      const old = hostConn;
+      hostConn = null;
+      try { old.close(); } catch (_) {}
+    }
+    let conn;
+    try {
+      conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json', metadata: { token: myToken, name } });
+    } catch (_) {
+      handleGuestConnectFailure('error');
+      return;
+    }
+    hostConn = conn;
+    conn._failed = false;
+    conn._timeout = setTimeout(() => {
+      if (hostConn !== conn || onlineRole === 'guest' || conn._failed) return;
+      conn._failed = true;
+      try { conn.close(); } catch (_) {}
+      handleGuestConnectFailure('timeout');
+    }, GUEST_CONNECT_TIMEOUT_MS);
+    conn.on('data', (data) => {
+      if (hostConn !== conn) return;
+      if (!data || typeof data !== 'object' || data.v !== PROTOCOL_VERSION) {
+        clearTimeout(conn._timeout);
+        handleIncompatibleProtocol();
+        return;
+      }
+      handleGuestMessage(data, conn);
+    });
+    conn.on('close', () => {
+      clearTimeout(conn._timeout);
+      if (hostConn !== conn) return;
+      handleGuestConnClose(conn);
+    });
+    conn.on('error', () => {
+      clearTimeout(conn._timeout);
+      if (hostConn !== conn || conn._failed) return;
+      conn._failed = true;
+      handleGuestConnectFailure('error');
+    });
+  }
+
+  function handleGuestConnectFailure(reason) {
+    if (onlineRole === 'guest') {
+      if (reconnectState) scheduleReconnectAttempt();
+      else if (takeoverState) scheduleTakeoverAttempt(900);
+      return;
+    }
+    if (takeoverState) { scheduleTakeoverAttempt(900); return; }
+    if (!joiningInProgress) return;
+    if (Date.now() - lastGuestFailureAt < 350) return;
+    lastGuestFailureAt = Date.now();
+    guestInitialAttempts++;
+    const maxAttempts = rejoinPending ? 4 : 2;
+    if (guestInitialAttempts < maxAttempts) {
+      setOnlineError(rejoinPending
+        ? `Reconectando… tentativa ${guestInitialAttempts + 1}/${maxAttempts}`
+        : (reason === 'unavailable' ? 'Sala ainda não encontrada… tentando de novo (2/2)' : 'Tentando conectar novamente (2/2)…'), true);
+      if (rejoinPending) showReconnectBanner(`Reconectando à sala ${onlineRoomCode}… (tentativa ${guestInitialAttempts + 1}/${maxAttempts})`);
+      setTimeout(() => {
+        if (!joiningInProgress || onlineRole === 'guest') return;
+        if (peer && !peer.destroyed) attemptGuestConnect(onlineRoomCode, guestJoinName);
+        else handleGuestConnectFailure('error');
+      }, 800);
+    } else {
+      joiningInProgress = false;
+      btnJoinRoom.disabled = false;
+      if (hostConn) { const c = hostConn; hostConn = null; try { c.close(); } catch (_) {} }
+      if (rejoinPending) {
+        abortRejoin(reason === 'unavailable'
+          ? `A sala ${onlineRoomCode} não está mais disponível. Você voltou ao jogo local.`
+          : 'Não foi possível reconectar à sala. Você voltou ao jogo local.');
+        return;
+      }
+      if (reason === 'unavailable') setOnlineError(`Sala ${onlineRoomCode} não encontrada. Confira o código e se o anfitrião criou a sala.`);
+      else setOnlineError('Não conectou. Confira o código ou teste no 4G/5G (alguns roteadores Wi-Fi bloqueiam conexão direta).');
+      destroyPeer();
+    }
+  }
+
+  function handleIncompatibleProtocol() {
+    showToast('Versão do jogo incompatível com a sala. Atualize a página.', 4000);
+    if (joiningInProgress) {
+      joiningInProgress = false;
+      btnJoinRoom.disabled = false;
+      const c = hostConn;
+      hostConn = null;
+      if (c) { try { c.close(); } catch (_) {} }
+      setOnlineError('A sala usa outra versão do jogo. Recarregue a página.');
+      return;
+    }
+    if (onlineRole === 'guest') leaveOnlineRoom(false);
+  }
+
+  function handleGuestMessage(data, conn) {
+    if (data.type === 'FULL') {
+      clearTimeout(conn._timeout);
+      joiningInProgress = false;
+      btnJoinRoom.disabled = false;
+      const c = hostConn;
+      hostConn = null;
+      if (c) { try { c.close(); } catch (_) {} }
+      if (rejoinPending) {
+        abortRejoin('Seu lugar na sala foi liberado. Você voltou ao jogo local.');
+        return;
+      }
+      setOnlineError('Esta sala já está cheia!');
+      return;
+    }
+    if (data.type === 'WELCOME') {
+      clearTimeout(conn._timeout);
+      joiningInProgress = false;
+      guestInitialAttempts = 0;
+      btnJoinRoom.disabled = false;
+      const wasGuest = onlineRole === 'guest';
+      rejoinPending = null;
+      onlineRole = 'guest';
+      onlineRoomCode = String(data.roomCode || onlineRoomCode || '');
+      mySeat = Number(data.seatId) || 0;
+      mode = data.mode || mode;
+      fillWithCpu = data.fillWithCpu !== false;
+      btnMode.textContent = getModeLabel(mode);
+      clearReconnectState();
+      cancelTakeover();
+      hideReconnectBanner();
+      saveRejoinSession();
+      setOnlineBadge();
+      setOnlineError('');
+      renderLobbyIfOpen();
+      showToast(wasGuest ? `Reconectado à sala ${onlineRoomCode}!` : `Você entrou na sala ${onlineRoomCode}!`, 1800);
+      return;
+    }
+    if (data.type === 'STATE') { applyGuestState(data); return; }
+    if (data.type === 'TOAST') { showToast(data.msg, data.ms || 1700); return; }
+    if (data.type === 'SOUND') { playLocalSound(data.kind, data.heavy); return; }
+    if (data.type === 'HOST_MOVING') { if (data.code) onlineRoomCode = String(data.code); return; }
+    if (data.type === 'MIGRATE_HOST') {
+      if (data.code) onlineRoomCode = String(data.code);
+      if (data.state) migrationBackup = data.state;
+      sendMsg(conn, { type: 'MIGRATE_ACK' });
+      return;
+    }
+    if (data.type === 'CLOSED') { handleRoomClosed(); return; }
+  }
+
+  function handleGuestConnClose(conn) {
+    clearTimeout(conn._timeout);
+    if (hostConn !== conn) return;
+    hostConn = null;
+    if (leavingIntentionally) return;
+    if (onlineRole !== 'guest') {
+      handleGuestConnectFailure('close');
+      return;
+    }
+    // Estava na sala e a conexão caiu: sucessor tenta assumir; os demais tentam reconectar
+    if (migrationBackup) startTakeover();
+    else startGuestReconnect();
+  }
+
+  function handleRoomClosed() {
+    if (onlineRole !== 'guest') return;
+    const c = hostConn;
+    hostConn = null;
+    if (c) { try { c.close(); } catch (_) {} }
+    clearReconnectState();
+    cancelTakeover();
+    leaveOnlineRoom(false);
+    showToast('O anfitrião encerrou a sala.', 2600);
+  }
+
+  function clearGuestConn() {
+    const c = hostConn;
+    hostConn = null;
+    if (c) { try { c.close(); } catch (_) {} }
+  }
+
+  // ---------- Reconexão do convidado ----------
+  function clearReconnectState() {
+    if (reconnectState && reconnectState.timer) clearTimeout(reconnectState.timer);
+    reconnectState = null;
+  }
+
+  function startGuestReconnect() {
+    if (onlineRole !== 'guest' || reconnectState || takeoverState) return;
+    clearGuestConn();
+    reconnectState = { until: Date.now() + RECONNECT_WINDOW_MS, timer: null, delay: 1200 };
+    showReconnectBanner(`Conexão perdida. Tentando voltar à sala ${onlineRoomCode}…`);
+    showToast('Conexão perdida. Reconectando…', 2200);
+    scheduleReconnectAttempt();
+  }
+
+  function scheduleReconnectAttempt() {
+    if (!reconnectState || onlineRole !== 'guest') return;
+    clearTimeout(reconnectState.timer);
+    if (Date.now() > reconnectState.until) { endReconnect(false); return; }
+    if (!peer || peer.destroyed) {
+      try {
+        peer = new Peer(undefined, PEER_CONFIG);
+        attachGuestPeerHandlers(peer);
+      } catch (_) { peer = null; }
+    }
+    if (!peer) { endReconnect(false); return; }
+    const delay = reconnectState.delay;
+    reconnectState.delay = Math.min(3200, Math.round(reconnectState.delay * 1.25));
+    reconnectState.timer = setTimeout(() => {
+      if (!reconnectState || onlineRole !== 'guest') return;
+      if (Date.now() > reconnectState.until) { endReconnect(false); return; }
+      if (hostConn && hostConn.open) return;
+      const doConnect = () => {
+        if (!reconnectState || onlineRole !== 'guest') return;
+        attemptGuestConnect(onlineRoomCode, store.name);
+      };
+      if (peer.open) doConnect();
+      else {
+        // aguarda o peer abrir (ou falhar) e então tenta
+        const onOpen = () => { peer && peer.off && peer.off('open', onOpen); doConnect(); };
+        if (peer.on) peer.on('open', onOpen);
+        setTimeout(() => { if (peer && peer.off) { try { peer.off('open', onOpen); } catch (_) {} } }, 2500);
+      }
+    }, delay);
+  }
+
+  function endReconnect(success) {
+    if (reconnectState && reconnectState.timer) clearTimeout(reconnectState.timer);
+    reconnectState = null;
+    if (success) { hideReconnectBanner(); return; }
+    hideReconnectBanner();
+    if (onlineRole === 'guest' || joiningInProgress) {
+      leaveOnlineRoom(false);
+      showToast('Não foi possível reconectar à sala.', 2600);
+    }
+  }
+
+  // ---------- Migração de host ----------
+  function cancelTakeover() {
+    if (takeoverState && takeoverState.timer) clearTimeout(takeoverState.timer);
+    takeoverState = null;
+  }
+
+  function startTakeover() {
+    if (onlineRole !== 'guest' || takeoverState) return;
+    if (!migrationBackup) { startGuestReconnect(); return; }
+    clearReconnectState();
+    clearGuestConn();
+    takeoverState = { until: Date.now() + TAKEOVER_WINDOW_MS, timer: null, attempts: 0 };
+    showReconnectBanner('O anfitrião saiu. Assumindo a sala…');
+    scheduleTakeoverAttempt(700);
+  }
+
+  function scheduleTakeoverAttempt(delay) {
+    if (!takeoverState || onlineRole !== 'guest') return;
+    clearTimeout(takeoverState.timer);
+    takeoverState.timer = setTimeout(() => {
+      if (!takeoverState || onlineRole !== 'guest') return;
+      if (Date.now() > takeoverState.until) { endTakeover(false); return; }
+      takeoverState.attempts++;
+      const roomCode = onlineRoomCode;
+      const backup = migrationBackup;
+      clearGuestConn();
+      if (peer) { const old = peer; peer = null; try { old.destroy(); } catch (_) {} }
+      const p = createHostPeer(PEER_PREFIX + roomCode, {
+        onOpen: () => {
+          if (!takeoverState || onlineRole !== 'guest') return;
+          becomeHostFromBackup(roomCode, backup);
+        },
+        onUnavailable: () => { scheduleTakeoverAttempt(800); },
+        onError: () => { scheduleTakeoverAttempt(1200); }
+      });
+      if (!p) scheduleTakeoverAttempt(1200);
+    }, delay || 0);
+  }
+
+  function becomeHostFromBackup(code, backup) {
+    if (!backup) { endTakeover(false); return; }
+    if (takeoverState && takeoverState.timer) clearTimeout(takeoverState.timer);
+    takeoverState = null;
+    clearReconnectState();
+    hideReconnectBanner();
+    clearRejoinSession();
+    onlineRole = 'host';
+    onlineRoomCode = code;
+    guestConns = {};
+    seatGraceTimers = {};
+    restoreFullState(backup);
+    delete seatTokens[mySeat];
+    migrationBackup = null;
+    joiningInProgress = false;
+    lastDrawState = (backup.drawState && backup.drawState.open) ? deepCopy(backup.drawState) : { open: false };
+
+    // Reserva os assentos dos convidados que estavam na sala para que possam reconectar
+    Object.keys(seatTokens).forEach((seatStr) => startSeatGrace(Number(seatStr)));
+
+    drawActionBtn.style.display = (lastDrawState && lastDrawState.open) ? 'inline-flex' : 'none';
+    setOnlineBadge();
+    updateCpuBtnLabel();
+    btnMode.textContent = getModeLabel(mode);
+    renderLobbyIfOpen();
+    showToast(`Você agora é o anfitrião da sala ${code}!`, 2600);
+    if (lastDrawState && lastDrawState.open) renderRemoteDrawModal(lastDrawState);
+    renderAll();
+    broadcastState();
+    if (roundActive) beginTurn();
+  }
+
+  function endTakeover() {
+    if (takeoverState && takeoverState.timer) clearTimeout(takeoverState.timer);
+    takeoverState = null;
+    hideReconnectBanner();
+    leaveOnlineRoom(false);
+    showToast('Não foi possível assumir a sala. Voltando ao jogo local.', 2600);
+  }
+
+  // ---------- Convidado: aplicar estado ----------
+  function applyGuestState(data) {
+    mode = data.mode;
+    fillWithCpu = data.fillWithCpu !== false;
+    scores = Array.isArray(data.scores) ? data.scores.slice() : [0, 0];
+    roundNumber = data.roundNumber || 1;
+    lastWinnerSeat = data.lastWinnerSeat;
+    board = Array.isArray(data.board) ? data.board : [];
+    boneyard = new Array(data.boneyardCount || 0).fill(null);
+    currentSeat = data.currentSeat;
+    lastPlayedTileId = data.lastPlayedTileId;
+    roundActive = Boolean(data.roundActive);
+    onlineGameStarted = Boolean(data.onlineGameStarted);
+    players = (data.players || []).map(p => ({
+      ...p,
+      hand: p.id === mySeat ? (data.yourHand || []).map(t => ({ ...t })) : new Array(p.handCount || 0).fill(null)
+    }));
+    moveHistory = Array.isArray(data.history) ? data.history.map(h => ({ ...h })) : [];
+    roundResult = data.roundResult ? deepCopy(data.roundResult) : null;
+    roundModalOpen = Boolean(data.roundModalOpen);
+    turnTimerEnabled = Boolean(data.turnTimerEnabled);
+    guestTurnRemainingMs = Number(data.turnRemainingMs) || 0;
+    guestTurnAt = performance.now();
+
+    // Backup apenas para o sucessor (usado se o anfitrião cair)
+    if (data.isSuccessor && data.backupState) migrationBackup = data.backupState;
+    else migrationBackup = null;
+
+    if (currentSeat !== mySeat) selectedTileId = null;
+    btnMode.textContent = getModeLabel(mode);
+    updateCpuBtnLabel();
+
+    // Sincroniza modal de sorteio
+    if (data.drawState && data.drawState.open) {
+      renderRemoteDrawModal(data.drawState);
+      if (onlineGameStarted && onlineModal.classList.contains('open')) onlineModal.classList.remove('open');
+    } else {
+      if (drawModal.classList.contains('open')) drawModal.classList.remove('open');
+      drawInProgress = false;
+      drawWinnerSeat = null;
+      lastDrawState = { open: false };
+    }
+
+    renderLobbyIfOpen();
+    if (historyModal.classList.contains('open')) renderHistoryList();
+    renderAll();
+  }
+
+  function renderRemoteDrawModal(ds) {
+    drawModal.classList.add('open');
+    if (ds.title) drawTitle.textContent = ds.title;
+    if (ds.desc) drawDesc.textContent = ds.desc;
+    drawResultMsg.textContent = ds.message || '';
+    drawActionBtn.style.display = 'none';
+    drawGrid.innerHTML = '';
+    (ds.cards || []).forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'draw-card' + (c.winner ? ' winner' : '');
+      const name = document.createElement('div');
+      name.className = 'draw-name';
+      name.textContent = c.name;
+      const slot = document.createElement('div');
+      slot.className = 'draw-tile-slot';
+      if (c.tile) {
+        slot.appendChild(createTileEl(c.tile.a, c.tile.b, 'vertical'));
+      } else {
+        const back = document.createElement('div');
+        back.className = 'tile-back-large';
+        back.textContent = '?';
+        slot.appendChild(back);
+      }
+      const sum = document.createElement('div');
+      sum.className = 'draw-sum';
+      sum.textContent = c.tile ? `${c.sum} pts` : '—';
+      card.appendChild(name);
+      card.appendChild(slot);
+      card.appendChild(sum);
+      drawGrid.appendChild(card);
+    });
+  }
+
+  // ---------- Encerrar / limpar ----------
+  function destroyPeer() {
+    clearTimeout(cpuTimer);
+    clearTurnTimer();
+    clearReconnectState();
+    cancelTakeover();
+    migrationBackup = null;
+    Object.values(guestConns).forEach(c => { try { c.close(); } catch (_) {} });
+    Object.values(seatGraceTimers).forEach(t => clearTimeout(t));
+    guestConns = {};
+    seatTokens = {};
+    seatGraceTimers = {};
+    if (hostConn) { try { hostConn.close(); } catch (_) {} hostConn = null; }
+    const p = peer;
+    peer = null;
+    if (p) { try { p.destroy(); } catch (_) {} }
+    onlineRole = null;
+    onlineRoomCode = '';
+    onlineGameStarted = false;
+    lastDrawState = { open: false };
+    joiningInProgress = false;
+    guestInitialAttempts = 0;
+    drawActionBtn.style.display = 'inline-flex';
+    modalNextBtn.style.display = 'inline-flex';
+    hideReconnectBanner();
+    btnCreateRoom.disabled = false;
+    btnJoinRoom.disabled = false;
+    setOnlineBadge();
+    updateCpuBtnLabel();
+  }
+
+  async function leaveOnlineRoom(showMsg = true) {
+    if (leavingIntentionally) return;
+    leavingIntentionally = true;
+    clearRejoinSession();
+    cancelTakeover();
+    clearReconnectState();
+    const wasHost = onlineRole === 'host';
+    if (wasHost && peer && !peer.destroyed) {
+      const succSeat = getSuccessorSeat();
+      if (succSeat !== null) {
+        showToast('Passando a sala para outro jogador…', 2000);
+        const code = onlineRoomCode;
+        const backup = serializeFullState();
+        let ackResolve = null;
+        const ackPromise = new Promise(res => { ackResolve = res; });
+        Object.entries(guestConns).forEach(([seatStr, conn]) => {
+          const sid = Number(seatStr);
+          if (sid === succSeat) {
+            if (conn) conn._onMigrateAck = () => { if (ackResolve) ackResolve(); };
+            sendMsg(conn, { type: 'MIGRATE_HOST', code, state: backup });
+          } else {
+            sendMsg(conn, { type: 'HOST_MOVING', code });
+          }
+        });
+        await Promise.race([ackPromise, new Promise(r => setTimeout(r, 500))]);
+        await new Promise(r => setTimeout(r, 120));
+      } else {
+        Object.values(guestConns).forEach(conn => sendMsg(conn, { type: 'CLOSED' }));
+        await new Promise(r => setTimeout(r, 120));
+      }
+    }
+    destroyPeer();
+    leavingIntentionally = false;
+    onlineSetupView.style.display = 'block';
+    onlineLobbyView.style.display = 'none';
+    onlineModal.classList.remove('open');
+    mode = MODE_ORDER.includes(store.mode) ? store.mode : '2j';
+    setupPlayers(false, false);
+    roundNumber = 1;
+    lastWinnerSeat = null;
+    matchInProgress = false;
+    roundResult = null;
+    roundModalOpen = false;
+    roundActive = false;
+    moveHistory = [];
+    board = [];
+    boneyard = [];
+    lastWinningTile = null;
+    lastPlayedTileId = null;
+    drawModal.classList.remove('open');
+    renderAll();
+    if (showMsg) showToast('Você saiu da sala.', 1500);
+  }
+
+  // ===================== Eventos =====================
+  function hasMatchToLose() {
+    if (onlineRole !== null) return false;
+    return roundActive || Boolean(roundResult) || matchInProgress || scores.some(s => s > 0);
+  }
+
+  async function cycleMode() {
+    if (onlineRole !== null) return;
+    const cur = MODE_ORDER.indexOf(mode === '1v1' ? '2j' : mode);
+    const next = MODE_ORDER[(cur + 1) % MODE_ORDER.length];
+    if (hasMatchToLose()) {
+      const ok = await askConfirm({
+        title: 'Trocar de modo?',
+        desc: `A partida atual (${MODE_NAMES[mode] || mode}) será descartada.`,
+        okLabel: 'Trocar'
+      });
+      if (!ok) return;
+    }
+    mode = next;
+    store.mode = mode;
+    persist();
+    clearTimeout(cpuTimer);
+    clearTurnTimer();
+    setupPlayers(false, false);
     board = [];
     selectedTileId = null;
     lastPlayedTileId = null;
+    lastWinningTile = null;
     boneyard = [];
     roundActive = false;
+    roundResult = null;
+    roundModalOpen = false;
+    roundNumber = 1;
+    lastWinnerSeat = null;
+    matchInProgress = false;
+    moveHistory = [];
+    drawModal.classList.remove('open');
+    lastDrawState = { open: false };
+    store.progress = null;
+    persist();
     renderAll();
-    const names = {
-      '2j': '2 jogadores (com compra)',
-      '3j': '3 jogadores (com compra)',
-      '4j': '4 jogadores (individual)',
-      '2v2': '2 duplas (2 vs 2)'
-    };
-    showToast(`Modo: ${names[mode]}`);
+    showToast(`Modo: ${MODE_NAMES[mode]}`);
+  }
+
+  // ===================== Opções do modal online =====================
+  function selectOnlineMode(m) {
+    onlineLobbyMode = m;
+    optOnline2j.classList.toggle('active', m === '2j');
+    optOnline3j.classList.toggle('active', m === '3j');
+    optOnline4j.classList.toggle('active', m === '4j');
+    optOnline2v2.classList.toggle('active', m === '2v2');
+  }
+
+  function updateOnlineOptionsUI() {
+    optCpuYes.classList.toggle('active', fillWithCpu);
+    optCpuNo.classList.toggle('active', !fillWithCpu);
+    optTimerYes.classList.toggle('active', turnTimerEnabled);
+    optTimerNo.classList.toggle('active', !turnTimerEnabled);
+    selectOnlineMode(onlineLobbyMode);
+  }
+
+  // ===================== PWA =====================
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    const isHttp = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!isHttp) return;
+    // Só registra se os arquivos companheiros do PWA estiverem publicados junto do index.html
+    fetch('./sw.js', { method: 'HEAD' }).then((res) => {
+      if (!res || !res.ok) return;
+      return navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }).catch(() => {});
+  }
+
+  // ===================== Boot =====================
+  function boot() {
+    loadStore();
+    soundEnabled = store.sound;
+    cpuLevel = store.cpuLevel;
+    turnTimerEnabled = store.turnTimer;
+    iconSoundOn.style.display = soundEnabled ? 'block' : 'none';
+    iconSoundOff.style.display = soundEnabled ? 'none' : 'block';
+    onlineNameInput.value = store.name;
+    fillWithCpu = true;
+
+    let restored = false;
+    const pr = store.progress;
+    if (pr && MODE_ORDER.includes(pr.mode) && Array.isArray(pr.scores) &&
+        Number.isInteger(pr.nextRound) && pr.nextRound >= 2 && pr.nextRound <= ROUNDS_PER_MATCH &&
+        pr.scores.length === teamCountForMode(pr.mode)) {
+      mode = pr.mode;
+      setupPlayers(false, false);
+      scores = pr.scores.map(n => Number(n) || 0);
+      roundNumber = pr.nextRound;
+      lastWinnerSeat = (pr.lastWinnerSeat !== null && pr.lastWinnerSeat !== undefined) ? Number(pr.lastWinnerSeat) : null;
+      if (lastWinnerSeat !== null && (Number.isNaN(lastWinnerSeat) || lastWinnerSeat < 0 || lastWinnerSeat >= players.length)) lastWinnerSeat = null;
+      matchInProgress = true;
+      restored = true;
+    }
+    if (!restored) {
+      mode = MODE_ORDER.includes(store.mode) ? store.mode : '2j';
+      setupPlayers(false, false);
+    }
+    updateOnlineOptionsUI();
+    renderAll();
+    requestAnimationFrame(() => layoutAndRenderBoard());
+    // Se a página foi recarregada no meio de uma sala online como convidado, tenta voltar ao mesmo assento
+    scheduleRejoinFromSession();
+  }
+
+  // ---------- Listeners ----------
+  btnCpu.addEventListener('click', () => {
+    if (onlineRole === 'guest') return;
+    const idx = CPU_LEVELS.indexOf(cpuLevel);
+    cpuLevel = CPU_LEVELS[(idx + 1) % CPU_LEVELS.length];
+    store.cpuLevel = cpuLevel;
+    persist();
+    updateCpuBtnLabel();
+    showToast(`CPU: ${CPU_LABELS[cpuLevel]}`, 1300);
   });
+
+  btnMode.addEventListener('click', () => { cycleMode(); });
 
   btnSound.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
+    store.sound = soundEnabled;
+    persist();
     iconSoundOn.style.display = soundEnabled ? 'block' : 'none';
     iconSoundOff.style.display = soundEnabled ? 'none' : 'block';
-    if (soundEnabled) playClack(false);
+    if (soundEnabled) playLocalSound('clack', false);
   });
 
   btnRules.addEventListener('click', () => rulesModal.classList.add('open'));
@@ -3213,40 +4811,30 @@
     if (e.target === rulesModal) rulesModal.classList.remove('open');
   });
 
-  // Unlock Web Audio on the very first interaction on any device (host or guest)
+  historyClose.addEventListener('click', () => historyModal.classList.remove('open'));
+  historyOk.addEventListener('click', () => historyModal.classList.remove('open'));
+  historyModal.addEventListener('click', (e) => {
+    if (e.target === historyModal) historyModal.classList.remove('open');
+  });
+
+  confirmOk.addEventListener('click', () => closeConfirm(true));
+  confirmCancel.addEventListener('click', () => closeConfirm(false));
+  confirmModal.addEventListener('click', (e) => {
+    if (e.target === confirmModal) closeConfirm(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (confirmModal.classList.contains('open')) closeConfirm(false);
+    else if (historyModal.classList.contains('open')) historyModal.classList.remove('open');
+    else if (rulesModal.classList.contains('open')) rulesModal.classList.remove('open');
+    else if (onlineModal.classList.contains('open') && !joiningInProgress) onlineModal.classList.remove('open');
+  });
+
+  // Desbloqueia o Web Audio na primeira interação
   ['pointerdown', 'touchstart', 'click'].forEach(evt => {
     document.addEventListener(evt, () => ensureAudio(), { once: true, passive: true });
   });
-
-  // PWA install prompt & dynamic manifest
-  try {
-    const manifestObj = {
-      name: 'Dominó Clássico',
-      short_name: 'Dominó',
-      start_url: '.',
-      display: 'standalone',
-      orientation: 'any',
-      background_color: '#0f4c38',
-      theme_color: '#0f4c38',
-      icons: [{
-        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f4c38'/%3E%3Crect x='50' y='24' width='92' height='144' rx='14' fill='%23fdfaf2' stroke='%23c9bb99' stroke-width='6'/%3E%3Cline x1='62' y1='96' x2='130' y2='96' stroke='%236b5b43' stroke-width='4'/%3E%3Ccircle cx='96' cy='60' r='10' fill='%231b1d21'/%3E%3Ccircle cx='74' cy='120' r='9' fill='%231b1d21'/%3E%3Ccircle cx='118' cy='120' r='9' fill='%231b1d21'/%3E%3Ccircle cx='74' cy='144' r='9' fill='%231b1d21'/%3E%3Ccircle cx='118' cy='144' r='9' fill='%231b1d21'/%3E%3C/svg%3E",
-        sizes: '192x192',
-        type: 'image/svg+xml',
-        purpose: 'any maskable'
-      }]
-    };
-    const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-    const mLink = document.createElement('link');
-    mLink.rel = 'manifest';
-    mLink.href = URL.createObjectURL(mBlob);
-    document.head.appendChild(mLink);
-
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      const swCode = "self.addEventListener('fetch', () => {});";
-      const swBlob = new Blob([swCode], { type: 'text/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-    }
-  } catch (_) {}
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -3270,18 +4858,67 @@
       showToast('No menu do navegador, toque em "Adicionar à tela inicial".', 3000);
     }
   });
-  btnHomeStart.addEventListener('click', () => startNewMatch());
-  btnResetScore.addEventListener('click', () => {
+
+  btnHomeStart.addEventListener('click', () => {
+    if (onlineRole === 'guest') return;
+    if (matchInProgress && onlineRole === null && !roundActive) {
+      startRound();
+      return;
+    }
+    startNewMatch();
+  });
+
+  btnNew.addEventListener('click', async () => {
+    if (onlineRole === 'guest') {
+      showToast('Apenas o anfitrião pode iniciar nova partida.');
+      return;
+    }
+    if (hasMatchToLose()) {
+      const ok = await askConfirm({
+        title: 'Novo jogo?',
+        desc: 'A partida atual será descartada e um novo sorteio será feito.',
+        okLabel: 'Novo jogo'
+      });
+      if (!ok) return;
+    }
+    startNewMatch();
+  });
+
+  btnResetScore.addEventListener('click', async () => {
     if (onlineRole === 'guest') {
       showToast('Apenas o anfitrião pode zerar o placar.');
       return;
     }
+    const hasSomething = scores.some(s => s > 0) || matchInProgress || Boolean(roundResult);
+    if (hasSomething) {
+      const ok = await askConfirm({
+        title: 'Zerar placar?',
+        desc: 'Os pontos e o andamento da partida atual serão zerados.',
+        okLabel: 'Zerar'
+      });
+      if (!ok) return;
+    }
     scores = new Array(teamCountForMode(mode)).fill(0);
-    renderScoreboard();
+    roundNumber = 1;
+    lastWinnerSeat = null;
+    matchInProgress = false;
+    store.progress = null;
+    if (onlineRole === null) persist();
+    if (!roundActive) {
+      roundResult = null;
+      roundModalOpen = false;
+      board = [];
+      boneyard = [];
+      lastPlayedTileId = null;
+      lastWinningTile = null;
+      moveHistory = [];
+      drawModal.classList.remove('open');
+      lastDrawState = { open: false };
+    }
+    renderAll();
     broadcastState();
     showToast('Placar zerado!');
   });
-  btnNew.addEventListener('click', () => startNewMatch());
 
   boneyardChip.addEventListener('click', () => {
     if (isLocalHumanTurn() && getPlayableTiles(players[mySeat].hand).length === 0 && boneyard.length > 0) {
@@ -3289,8 +4926,12 @@
     }
   });
 
+  roundBannerBtn.addEventListener('click', () => openRoundModal());
+
   modalNextBtn.addEventListener('click', () => {
-    if (roundModal.dataset.matchOver === '1') {
+    if (onlineRole === 'guest') return;
+    if (!roundResult) return;
+    if (roundResult.matchOver) {
       startNewMatch();
     } else {
       roundNumber++;
@@ -3298,10 +4939,14 @@
     }
   });
 
-  modalNewMatchBtn.addEventListener('click', () => startNewMatch());
+  modalNewMatchBtn.addEventListener('click', () => {
+    if (onlineRole === 'guest') return;
+    startNewMatch();
+  });
+
   drawActionBtn.addEventListener('click', () => runDraw());
 
-  // Online modal events
+  // Modal online
   btnOnline.addEventListener('click', () => {
     setOnlineError('');
     if (onlineRole) {
@@ -3311,42 +4956,34 @@
       onlineLobbyView.style.display = 'none';
     }
     onlineModal.classList.add('open');
+    // Carrega o PeerJS sob demanda (não bloqueia o carregamento do jogo offline)
+    ensurePeerLoaded().catch(() => {});
   });
-  onlineClose.addEventListener('click', () => onlineModal.classList.remove('open'));
+  onlineClose.addEventListener('click', () => { onlineModal.classList.remove('open'); });
   onlineModal.addEventListener('click', (e) => {
     if (e.target === onlineModal) onlineModal.classList.remove('open');
   });
-  function selectOnlineMode(m) {
-    onlineLobbyMode = m;
-    optOnline2j.classList.toggle('active', m === '2j');
-    optOnline3j.classList.toggle('active', m === '3j');
-    optOnline4j.classList.toggle('active', m === '4j');
-    optOnline2v2.classList.toggle('active', m === '2v2');
-  }
   optOnline2j.addEventListener('click', () => selectOnlineMode('2j'));
   optOnline3j.addEventListener('click', () => selectOnlineMode('3j'));
   optOnline4j.addEventListener('click', () => selectOnlineMode('4j'));
   optOnline2v2.addEventListener('click', () => selectOnlineMode('2v2'));
 
-  optCpuYes.addEventListener('click', () => {
-    fillWithCpu = true;
-    optCpuYes.classList.add('active');
-    optCpuNo.classList.remove('active');
-  });
-  optCpuNo.addEventListener('click', () => {
-    fillWithCpu = false;
-    optCpuNo.classList.add('active');
-    optCpuYes.classList.remove('active');
-  });
-  btnCreateRoom.addEventListener('click', () => createOnlineRoom());
-  btnJoinRoom.addEventListener('click', () => joinOnlineRoom());
+  optCpuYes.addEventListener('click', () => { fillWithCpu = true; updateOnlineOptionsUI(); });
+  optCpuNo.addEventListener('click', () => { fillWithCpu = false; updateOnlineOptionsUI(); });
+  optTimerYes.addEventListener('click', () => { turnTimerEnabled = true; store.turnTimer = true; persist(); updateOnlineOptionsUI(); });
+  optTimerNo.addEventListener('click', () => { turnTimerEnabled = false; store.turnTimer = false; persist(); updateOnlineOptionsUI(); });
+
+  btnCreateRoom.addEventListener('click', () => { createOnlineRoom(); });
+  btnJoinRoom.addEventListener('click', () => { joinOnlineRoom(); });
+  onlineCodeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinOnlineRoom(); });
+  onlineNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') createOnlineRoom(); });
   btnCopyCode.addEventListener('click', () => copyRoomCode());
-  btnLeaveRoom.addEventListener('click', () => leaveOnlineRoom());
+  btnLeaveRoom.addEventListener('click', () => { leaveOnlineRoom(true); });
   btnStartOnline.addEventListener('click', () => {
     if (btnStartOnline.disabled) return;
+    if (onlineRole !== 'host') return;
     onlineModal.classList.remove('open');
-    if (onlineRole === 'host' && !onlineGameStarted) {
-      onlineGameStarted = true;
+    if (!onlineGameStarted) {
       startNewMatch();
     }
   });
@@ -3361,10 +4998,14 @@
     setTimeout(() => layoutAndRenderBoard(), 180);
   });
 
-  // Boot directly on the full main table screen (draw opens when starting)
-  setupPlayers();
-  renderAll();
-  requestAnimationFrame(() => layoutAndRenderBoard());
+  // Contagem regressiva do timer de turno (online)
+  setInterval(() => {
+    if (onlineRole !== null && roundActive) renderStatus();
+  }, 500);
+
+  // ---------- Inicialização ----------
+  registerServiceWorker();
+  boot();
 })();
 </script>
 </body>
