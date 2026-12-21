@@ -3323,7 +3323,7 @@
       roundModal.classList.remove('open');
     }
   }
-  // ===================== Renderização =====================
+  // ===================== RenderizaÃ§Ã£o =====================
   function renderScoreboard() {
     const myTeam = players[mySeat] ? players[mySeat].team : 0;
     const activeTeam = players[currentSeat] ? players[currentSeat].team : -1;
@@ -3356,7 +3356,7 @@
       const l0 = document.createElement('span'); l0.className = 'score-label'; l0.id = 'label-team-0';
       const v0 = document.createElement('span'); v0.className = 'score-val'; v0.id = 'val-team-0';
       t0.appendChild(l0); t0.appendChild(v0);
-      const sep = document.createElement('span'); sep.className = 'score-sep'; sep.textContent = '×';
+      const sep = document.createElement('span'); sep.className = 'score-sep'; sep.textContent = 'Ã—';
       const t1 = document.createElement('div');
       t1.className = 'score-team'; t1.id = 'score-team-1';
       const v1 = document.createElement('span'); v1.className = 'score-val'; v1.id = 'val-team-1';
@@ -3378,10 +3378,10 @@
     v1.textContent = scores[oppTeam] || 0;
     if (mode === '2j' || mode === '1v1') {
       const opp = players.find(p => p.team === oppTeam);
-      l0.textContent = 'Você';
+      l0.textContent = 'VocÃª';
       l1.textContent = onlineRole ? ((opp && opp.name) || 'Rival') : 'Bot';
     } else {
-      l0.textContent = 'Nós';
+      l0.textContent = 'NÃ³s';
       l1.textContent = 'Eles';
     }
     t0.classList.toggle('active', roundActive && activeTeam === myTeam);
@@ -3414,9 +3414,9 @@
       const subEl = document.createElement('span');
       subEl.className = 'seat-sub';
       const count = p.id === mySeat ? p.hand.length : (p.hand ? p.hand.length : 0);
-      let sub = `${count} ${count === 1 ? 'peça' : 'peças'}`;
-      if (offline) sub += ' · reconectando…';
-      else if (isTurn && isCpuControlledSeat(p.id)) sub += ' · pensando…';
+      let sub = `${count} ${count === 1 ? 'peÃ§a' : 'peÃ§as'}`;
+      if (offline) sub += ' Â· reconectandoâ€¦';
+      else if (isTurn && isCpuControlledSeat(p.id)) sub += ' Â· pensandoâ€¦';
       subEl.textContent = sub;
       info.appendChild(nameEl);
       info.appendChild(subEl);
@@ -3452,29 +3452,29 @@
 
   function statusInfo() {
     const human = players[mySeat];
-    if (!human) return { dot: '', text: 'Aguardando jogadores…' };
+    if (!human) return { dot: '', text: 'Aguardando jogadoresâ€¦' };
     const isHumanTurn = isLocalHumanTurn();
     const showTimer = onlineRole !== null && roundActive && turnTimerEnabled;
-    const timerText = showTimer ? ` · ${Math.max(0, Math.ceil(getTurnRemainingMs() / 1000))}s` : '';
+    const timerText = showTimer ? ` Â· ${Math.max(0, Math.ceil(getTurnRemainingMs() / 1000))}s` : '';
 
     if (!roundActive) {
       if (board.length === 0) {
         if (roundResult) return { dot: '', text: roundModalOpen ? 'Rodada encerrada' : 'Veja o resultado da rodada' };
         if (matchInProgress) return { dot: '', text: `Pronto para continuar - ${roundLowerText()}` };
-        return { dot: '', text: 'Pronto para começar' };
+        return { dot: '', text: 'Pronto para comeÃ§ar' };
       }
       return { dot: '', text: 'Rodada encerrada' };
     }
     if (isHumanTurn) {
       const playable = getPlayableTiles(human.hand);
       if (selectedTileId !== null) return { dot: 'you', text: `Escolha em qual ponta jogar${timerText}` };
-      if (playable.length > 0) return { dot: 'you', text: (board.length === 0 ? 'Sua vez — inicie a rodada' : 'Sua vez de jogar') + timerText };
-      if (boneyard.length > 0) return { dot: 'you', text: `Sem encaixe — compre do monte${timerText}` };
-      return { dot: 'you', text: `Sem encaixe — passe a vez${timerText}` };
+      if (playable.length > 0) return { dot: 'you', text: (board.length === 0 ? 'Sua vez â€” inicie a rodada' : 'Sua vez de jogar') + timerText };
+      if (boneyard.length > 0) return { dot: 'you', text: `Sem encaixe â€” compre do monte${timerText}` };
+      return { dot: 'you', text: `Sem encaixe â€” passe a vez${timerText}` };
     }
     const cur = players[currentSeat];
-    if (cur && isCpuControlledSeat(currentSeat)) return { dot: 'cpu', text: `${cur.name} está pensando…${timerText}` };
-    return { dot: 'cpu', text: `Vez de ${cur ? cur.name : '…'}…${timerText}` };
+    if (cur && isCpuControlledSeat(currentSeat)) return { dot: 'cpu', text: `${cur.name} estÃ¡ pensandoâ€¦${timerText}` };
+    return { dot: 'cpu', text: `Vez de ${cur ? cur.name : 'â€¦'}â€¦${timerText}` };
   }
 
   function renderStatus() {
@@ -3483,11 +3483,11 @@
     statusText.textContent = info.text;
   }
 
-  // ===================== Ordem da mão =====================
-  // Agrupa o maior número possível de peças de mesmo número lado a lado.
-  // Critério: maximizar os pares vizinhos que compartilham um número; no empate,
-  // começa pelas buchas (da maior para a menor) e depois agrupa pelo menor número
-  // de cada peça — ex.: 4|4, 4|3, 4|1, 2|1, 2|4, 2|6.
+  // ===================== Ordem da mÃ£o =====================
+  // Agrupa o maior nÃºmero possÃ­vel de peÃ§as de mesmo nÃºmero lado a lado.
+  // CritÃ©rio: maximizar os pares vizinhos que compartilham um nÃºmero; no empate,
+  // comeÃ§a pelas buchas (da maior para a menor) e depois agrupa pelo menor nÃºmero
+  // de cada peÃ§a â€” ex.: 4|4, 4|3, 4|1, 2|1, 2|4, 2|6.
   function handTileKey(t) {
     const mx = Math.max(t.a, t.b);
     const mn = Math.min(t.a, t.b);
@@ -3550,7 +3550,7 @@
       }
       return best.seq.map(i => hand[i]);
     }
-    // Mãos grandes (raro): guloso — começa pela menor peça e emenda sempre que há número em comum
+    // MÃ£os grandes (raro): guloso â€” comeÃ§a pela menor peÃ§a e emenda sempre que hÃ¡ nÃºmero em comum
     const used = new Array(n).fill(false);
     const result = [];
     let cur = order[0];
@@ -3569,9 +3569,9 @@
     return result;
   }
 
-  // Recebe a mão já ordenada e decide, para cada peça, se ela deve ser exibida
-  // invertida em 180° (trocando as metades) para que os números em comum fiquem
-  // do mesmo lado (em cima ou embaixo) das peças vizinhas.
+  // Recebe a mÃ£o jÃ¡ ordenada e decide, para cada peÃ§a, se ela deve ser exibida
+  // invertida em 180Â° (trocando as metades) para que os nÃºmeros em comum fiquem
+  // do mesmo lado (em cima ou embaixo) das peÃ§as vizinhas.
   function orientHandTiles(sortedHand) {
     const out = [];
     let prevTop = null;
@@ -3615,7 +3615,7 @@
     const isHumanTurn = isLocalHumanTurn();
     const playable = isHumanTurn ? getPlayableTiles(human.hand) : [];
 
-    // Botões de ação
+    // BotÃµes de aÃ§Ã£o
     dockActions.innerHTML = '';
     const selectedTile = selectedTileId !== null ? human.hand.find(t => t.id === selectedTileId) : null;
     if (isHumanTurn && selectedTile) {
@@ -3625,7 +3625,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'btn-action btn-gold';
-        b.textContent = `← Ponta ${ends.left}`;
+        b.textContent = `â† Ponta ${ends.left}`;
         b.title = `Jogar na ponta esquerda (${ends.left})`;
         b.addEventListener('click', () => sendOrPlay(selectedTile.id, 'left'));
         dockActions.appendChild(b);
@@ -3634,7 +3634,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'btn-action btn-gold';
-        b.textContent = `Ponta ${ends.right} →`;
+        b.textContent = `Ponta ${ends.right} â†’`;
         b.title = `Jogar na ponta direita (${ends.right})`;
         b.addEventListener('click', () => sendOrPlay(selectedTile.id, 'right'));
         dockActions.appendChild(b);
@@ -3665,10 +3665,10 @@
         dockActions.appendChild(passBtn);
       }
     }
-    dockActions.appendChild(makeMiniBtn('Histórico', openHistory, 'Ver jogadas, compras e passes da rodada'));
+    
 
-    // Peças da mão: sempre organizadas por número e todas na vertical (buchas inclusive),
-    // com as peças invertidas em 180° quando necessário para alinhar os números em comum
+    // PeÃ§as da mÃ£o: sempre organizadas por nÃºmero e todas na vertical (buchas inclusive),
+    // com as peÃ§as invertidas em 180Â° quando necessÃ¡rio para alinhar os nÃºmeros em comum
     playerHandEl.innerHTML = '';
     orientHandTiles(orderHandTiles(human.hand)).forEach(({ tile, top, bottom }) => {
       const sides = isHumanTurn ? getValidSides(tile) : [];
@@ -3682,7 +3682,7 @@
       const el = createTileEl(top, bottom, 'vertical', extra);
       el.dataset.tileId = String(tile.id);
       el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', `Peça ${tile.a} e ${tile.b}${isPlayable ? ' (jogável)' : ''}`);
+      el.setAttribute('aria-label', `PeÃ§a ${tile.a} e ${tile.b}${isPlayable ? ' (jogÃ¡vel)' : ''}`);
       el.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
       el.setAttribute('aria-disabled', isPlayable ? 'false' : 'true');
       el.tabIndex = isPlayable ? 0 : -1;
@@ -3715,16 +3715,16 @@
       boardStage.querySelectorAll('.board-tile').forEach(el => el.remove());
       boardEmptyMsg.style.display = 'flex';
       if (roundActive) {
-        emptyMsgSub.textContent = 'Toque em uma peça destacada para iniciar.';
+        emptyMsgSub.textContent = 'Toque em uma peÃ§a destacada para iniciar.';
         btnHomeStart.style.display = 'none';
         homeExtra.style.display = 'none';
       } else if (matchInProgress && onlineRole === null) {
-        emptyMsgSub.textContent = `Partida em andamento — ${roundLowerText()}. Toque para continuar de onde parou.`;
+        emptyMsgSub.textContent = `Partida em andamento â€” ${roundLowerText()}. Toque para continuar de onde parou.`;
         btnHomeStart.textContent = `Continuar partida (${roundLowerText()})`;
         btnHomeStart.style.display = 'inline-flex';
         homeExtra.style.display = 'flex';
       } else {
-        emptyMsgSub.textContent = `Partida de ${ROUNDS_PER_MATCH} rodadas. Toque em "Iniciar partida" para sortear quem começa ou em "Convidar/Aceitar convite" para jogar online.`;
+        emptyMsgSub.textContent = `Partida de ${ROUNDS_PER_MATCH} rodadas. Toque em "Iniciar partida" para sortear quem comeÃ§a ou em "Convidar/Aceitar convite" para jogar online.`;
         btnHomeStart.textContent = 'Iniciar partida (Sorteio)';
         btnHomeStart.style.display = onlineRole === 'guest' ? 'none' : 'inline-flex';
         homeExtra.style.display = onlineRole === 'guest' ? 'none' : 'flex';
@@ -3744,8 +3744,8 @@
     hudRight.textContent = ends.right;
 
     // Geometria base (px antes da auto-escala)
-    const U = 34; // lado curto da peça
-    const L = U * 2; // lado longo da peça
+    const U = 34; // lado curto da peÃ§a
+    const L = U * 2; // lado longo da peÃ§a
     const GAP = 3;
 
     const wrapRect = boardWrap.getBoundingClientRect();
@@ -3762,7 +3762,7 @@
     let cy = 0;
     let dir = 1; // 1 = esquerda->direita, -1 = direita->esquerda
     let rowLen = 0;
-    let turning = false; // logo após posicionar uma peça vertical conectora
+    let turning = false; // logo apÃ³s posicionar uma peÃ§a vertical conectora
 
     for (let i = 0; i < board.length; i++) {
       const entry = board[i];
@@ -3849,8 +3849,8 @@
     const totalH = (maxY - minY) + pad * 2;
 
     // Auto-escala para caber no tabuleiro sem cortes. Em vez de aplicar
-    // transform: scale (que borrava as bolinhas), já posicionamos e dimensionamos
-    // tudo em pixels finais, para as peças serem desenhadas nítidas.
+    // transform: scale (que borrava as bolinhas), jÃ¡ posicionamos e dimensionamos
+    // tudo em pixels finais, para as peÃ§as serem desenhadas nÃ­tidas.
     const scaleX = availW / totalW;
     const scaleY = availH / totalH;
     const scale = Math.min(1.15, Math.max(0.28, Math.min(scaleX, scaleY)));
@@ -3860,7 +3860,7 @@
     boardStage.style.height = `${sc(totalH)}px`;
     boardStage.style.transform = 'none';
 
-    // Reconciliação: reaproveita elementos existentes por id; só a peça nova anima
+    // ReconciliaÃ§Ã£o: reaproveita elementos existentes por id; sÃ³ a peÃ§a nova anima
     const existing = new Map();
     boardStage.querySelectorAll('.board-tile').forEach(el => existing.set(el.dataset.tileId, el));
     const usedIds = new Set();
@@ -3901,7 +3901,7 @@
       if (!usedIds.has(id)) el.remove();
     });
 
-    // Se o jogador local selecionou uma peça que encaixa nas duas pontas, mostra alvos clicáveis
+    // Se o jogador local selecionou uma peÃ§a que encaixa nas duas pontas, mostra alvos clicÃ¡veis
     if (roundActive && isLocalHumanTurn() && selectedTileId !== null) {
       const tile = players[mySeat].hand.find(t => t.id === selectedTileId);
       if (tile) {
@@ -3958,6 +3958,7 @@
     renderHandAndControls();
     renderRoundOverlays();
   }
+
   // ===================== Online (P2P / PeerJS) =====================
   let guestJoinName = 'Jogador';
   let guestInitialAttempts = 0;
