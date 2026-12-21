@@ -1411,11 +1411,12 @@
   .home-extra .online-input { pointer-events: auto; }
   .board-empty-msg .home-extra .btn-invite { margin-top: 0; }
   .btn-action.btn-invite {
-    border-color: rgba(74, 222, 128, 0.55);
-    color: #bbf7d0;
-    background: rgba(22, 163, 74, 0.18);
+    border-color: rgba(96, 165, 250, 0.65);
+    color: #ffffff;
+    background: #2563eb;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   }
-  .btn-action.btn-invite:hover { background: rgba(22, 163, 74, 0.3); }
+  .btn-action.btn-invite:hover { background: #1d4ed8; }
   .home-name-row {
     display: flex;
     align-items: center;
@@ -1499,7 +1500,7 @@
       <button class="btn-icon" id="btn-reset-score" title="Zerar placar" aria-label="Zerar placar">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
       </button>
-      <button class="btn-pill" id="btn-new" title="Nova partida">Novo</button>
+      <button class="btn-pill" id="btn-new" title="Nova partida">Nova partida</button>
     </div>
   </header>
 
@@ -1583,10 +1584,10 @@
         <button type="button" class="online-mode-opt active" id="opt-online-2v2">2 duplas</button>
       </div>
       <div class="online-cpu-row">
-        <span>Usar CPU nos lugares vazios?</span>
+        <span>Usar Bot nos lugares vazios?</span>
         <div class="cpu-switch">
-          <button type="button" class="cpu-opt active" id="opt-cpu-yes">Com CPU</button>
-          <button type="button" class="cpu-opt" id="opt-cpu-no">Sem CPU</button>
+          <button type="button" class="cpu-opt active" id="opt-cpu-yes">Com Bot</button>
+          <button type="button" class="cpu-opt" id="opt-cpu-no">Sem Bot</button>
         </div>
       </div>
       <div class="online-cpu-row">
@@ -1766,9 +1767,24 @@
   let audioCtx = null;
 
   let scores = [0, 0];
+  let roundWins = [0, 0]; // rodadas vencidas por equipe (independe dos pontos bônus)
   let roundNumber = 1;
   let lastWinnerSeat = null;
   let matchInProgress = false; // partida local em andamento (para retomar)
+
+  // Textos de rodada (5 rodadas iniciais + prorrogação, se houver empate)
+  function roundShortText(r = roundNumber) {
+    return r <= ROUNDS_PER_MATCH ? `${r}/${ROUNDS_PER_MATCH}` : `${r} (extra)`;
+  }
+  function roundLowerText(r = roundNumber) {
+    return r <= ROUNDS_PER_MATCH ? `rodada ${r} de ${ROUNDS_PER_MATCH}` : `rodada ${r} (prorrogação)`;
+  }
+  function roundOfText(r = roundNumber) {
+    return r <= ROUNDS_PER_MATCH ? `Rodada ${r} de ${ROUNDS_PER_MATCH}` : `Rodada ${r} (prorrogação)`;
+  }
+  function roundHudText(r = roundNumber) {
+    return `Rodada ${roundShortText(r)}`;
+  }
 
   // Estado da rodada
   let players = []; // { id, name, short, team, isHuman, hand: [] }
@@ -2085,7 +2101,7 @@
   }
 
   function updateCpuBtnLabel() {
-    btnCpu.textContent = `CPU: ${CPU_LABELS[cpuLevel]}`;
+    btnCpu.textContent = `Nível: ${CPU_LABELS[cpuLevel]}`;
     btnCpu.disabled = onlineRole === 'guest';
     btnCpu.style.opacity = onlineRole === 'guest' ? '0.45' : '1';
   }
@@ -2407,13 +2423,13 @@
   }
 
   function cpuNameForSeat(id) {
-    if (mode === '2j') return 'CPU';
+    if (mode === '2j') return 'Bot';
     if (mode === '2v2') {
-      if (id === 1) return 'Leste (CPU)';
-      if (id === 2) return 'Parceiro (CPU)';
-      return 'Oeste (CPU)';
+      if (id === 1) return 'Leste (Bot)';
+      if (id === 2) return 'Parceiro (Bot)';
+      return 'Oeste (Bot)';
     }
-    return `CPU ${id + 1}`;
+    return `Bot ${id + 1}`;
   }
 
   function setPlayerName(seatIdx, rawName) {
@@ -2432,10 +2448,10 @@
   function setupPlayers(preserveScores = false, forOnlineLobby = false) {
     if (mode === '1v1') mode = '2j';
     const localNames = {
-      '2j': ['Você', 'CPU'],
-      '3j': ['Você', 'CPU 2', 'CPU 3'],
-      '4j': ['Você', 'CPU 2', 'CPU 3', 'CPU 4'],
-      '2v2': ['Você', 'Leste (CPU)', 'Parceiro (CPU)', 'Oeste (CPU)']
+      '2j': ['Você', 'Bot'],
+      '3j': ['Você', 'Bot 2', 'Bot 3'],
+      '4j': ['Você', 'Bot 2', 'Bot 3', 'Bot 4'],
+      '2v2': ['Você', 'Leste (Bot)', 'Parceiro (Bot)', 'Oeste (Bot)']
     };
     const lobbyNames = {
       '2j': ['Você', 'Jogador 2'],
@@ -2456,7 +2472,10 @@
       hand: []
     }));
     btnMode.textContent = getModeLabel(mode);
-    if (!preserveScores) scores = new Array(teamCountForMode(mode)).fill(0);
+    if (!preserveScores) {
+      scores = new Array(teamCountForMode(mode)).fill(0);
+      roundWins = new Array(teamCountForMode(mode)).fill(0);
+    }
     updateCpuBtnLabel();
   }
 
@@ -2504,7 +2523,7 @@
     lastWinningTile = null;
     lastPlayedTileId = null;
 
-    drawTitle.textContent = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH} · Sorteio inicial`;
+    drawTitle.textContent = `${roundOfText()} · Sorteio inicial`;
     drawDesc.textContent = 'Cada jogador tira uma peça. A maior soma começa a partida.';
     drawResultMsg.textContent = '';
     drawActionBtn.textContent = 'Sortear peças';
@@ -2658,6 +2677,7 @@
       persist();
     } else {
       scores = new Array(teamCountForMode(mode)).fill(0);
+      roundWins = new Array(teamCountForMode(mode)).fill(0);
       onlineGameStarted = true;
       setOnlineBadge();
     }
@@ -2718,12 +2738,12 @@
     if (lastWinnerSeat !== null && lastWinnerSeat >= 0 && lastWinnerSeat < players.length) starter = lastWinnerSeat;
 
     currentSeat = starter;
-    addHistory(`Rodada ${roundNumber} de ${ROUNDS_PER_MATCH} começou.`, 'round');
+    addHistory(`${roundOfText()} começou.`, 'round');
     renderAll();
     broadcastState();
 
-    if (isLocalHumanTurn()) showToast(`Rodada ${roundNumber}/${ROUNDS_PER_MATCH}: você começa!`);
-    else announceToast(`Rodada ${roundNumber}/${ROUNDS_PER_MATCH}: ${players[currentSeat].name} começa`);
+    if (isLocalHumanTurn()) showToast(`${roundShortText()}: você começa!`);
+    else announceToast(`${roundShortText()}: ${players[currentSeat].name} começa`);
     beginTurn();
   }
 
@@ -2814,6 +2834,11 @@
     const tile = p.hand[tIdx];
 
     const wasEmpty = board.length === 0;
+    const leftEndVal = wasEmpty ? null : board[0].leftVal;
+    const rightEndVal = wasEmpty ? null : board[board.length - 1].rightVal;
+    const fitsLeftEnd = !wasEmpty && (tile.a === leftEndVal || tile.b === leftEndVal);
+    const fitsRightEnd = !wasEmpty && (tile.a === rightEndVal || tile.b === rightEndVal);
+    const hitsBothEnds = fitsLeftEnd && fitsRightEnd;
     if (wasEmpty) {
       if (side !== 'left' && side !== 'right') side = 'right';
       board.push({ tile, leftVal: tile.a, rightVal: tile.b, isDouble: tile.a === tile.b });
@@ -2845,7 +2870,7 @@
     playClack(tile.a === tile.b);
 
     if (p.hand.length === 0) {
-      lastWinningTile = { seat: seatIdx, a: tile.a, b: tile.b };
+      lastWinningTile = { seat: seatIdx, a: tile.a, b: tile.b, doubleEnd: hitsBothEnds };
       endRound('batida', seatIdx);
       return true;
     }
@@ -3058,6 +3083,9 @@
     turnAutoBusy = false;
 
     const numTeams = teamCountForMode(mode);
+    if (!Array.isArray(roundWins) || roundWins.length !== numTeams) {
+      roundWins = new Array(numTeams).fill(0);
+    }
     const teamSums = buildTeamSums();
     const perPlayer = players.map(p => ({
       seat: p.id, name: p.name, team: p.team, sum: pipSum(p.hand),
@@ -3067,10 +3095,12 @@
     let winningTeam = null;
     let gained = 0;
     let minSum = null;
+    const doubleEnd = reason === 'batida' && Boolean(lastWinningTile && lastWinningTile.doubleEnd);
 
     if (reason === 'batida') {
       winningTeam = players[winnerSeat].team;
-      gained = 1;
+      // Bater nas duas pontas (a peça final encaixa nas duas pontas da mesa) vale 2 pontos
+      gained = doubleEnd ? 2 : 1;
       lastWinnerSeat = winnerSeat;
     } else {
       minSum = Math.min(...teamSums);
@@ -3090,9 +3120,28 @@
       }
     }
 
-    if (winningTeam !== null) scores[winningTeam] = (scores[winningTeam] || 0) + gained;
+    if (winningTeam !== null) {
+      scores[winningTeam] = (scores[winningTeam] || 0) + gained;
+      roundWins[winningTeam] = (roundWins[winningTeam] || 0) + 1;
+    }
 
-    const matchOver = roundNumber >= ROUNDS_PER_MATCH;
+    // Regras da partida:
+    // - 5 rodadas iniciais; quem ganhar 3 rodadas vence a partida (melhor de 5).
+    // - Depois das 5 rodadas iniciais, vence quem tiver sozinho a maior pontuação.
+    // - Se houver empate na liderança, entram rodadas extras, uma a uma, até que
+    //   apenas uma equipe/jogador tenha a maior pontuação.
+    const maxRoundWins = Math.max(...roundWins);
+    const hasThreeWins = maxRoundWins >= 3;
+    const maxScore = Math.max(...scores);
+    const topTeams = [];
+    scores.forEach((s, i) => { if (s === maxScore) topTeams.push(i); });
+    const uniqueLeader = topTeams.length === 1;
+    const afterInitialRounds = roundNumber >= ROUNDS_PER_MATCH;
+    const matchOver = hasThreeWins || (afterInitialRounds && uniqueLeader);
+    const matchTie = false;
+    const champs = hasThreeWins
+      ? [roundWins.indexOf(maxRoundWins)]
+      : (matchOver ? topTeams.slice() : []);
     const restartSeat = (lastWinnerSeat !== null && lastWinnerSeat >= 0 && lastWinnerSeat < players.length) ? lastWinnerSeat : 0;
     const restartName = players[restartSeat] ? players[restartSeat].name : 'Você';
 
@@ -3105,12 +3154,13 @@
 
     let bannerTitle = '';
     let bannerDesc = '';
+    const gainedText = `+${gained} ponto${gained === 1 ? '' : 's'}`;
     if (reason === 'batida') {
       const w = players[winnerSeat];
       const wt = lastWinningTile;
       bannerTitle = `${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!`;
-      bannerDesc = `A última peça jogada está destacada na mesa. ${getTeamDisplay(winningTeam)} ganhou +1 ponto${matchOver ? ' e a partida terminou' : ''}.`;
-      addHistory(`${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!`, 'round');
+      bannerDesc = `A última peça jogada está destacada na mesa. ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${doubleEnd ? ' (bateu nas duas pontas)' : ''}${matchOver ? ' e a partida terminou' : ''}.`;
+      addHistory(`${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!${doubleEnd ? ' Bateu nas duas pontas: +2 pontos.' : ''}`, 'round');
     } else if (winningTeam !== null) {
       bannerTitle = 'Jogo trancado!';
       bannerDesc = `Ninguém tinha peça que encaixasse. Contagem em mãos — ${sumsText}. Menor soma: ${getTeamDisplay(winningTeam)} (+${gained} ponto${matchOver ? '; fim da partida' : ''}).`;
@@ -3123,33 +3173,29 @@
 
     let finalTitle = '';
     let finalDesc = '';
-    let champs = [];
-    let matchTie = false;
     if (matchOver) {
-      const maxScore = Math.max(...scores);
-      champs = [];
-      scores.forEach((s, i) => { if (s === maxScore) champs.push(i); });
-      matchTie = champs.length > 1;
-      if (matchTie) {
-        finalTitle = 'Empate na partida!';
-        finalDesc = `Após ${ROUNDS_PER_MATCH} rodadas o placar ficou igual: ${finalLines}.`;
-      } else {
+      if (champs.length === 1) {
         finalTitle = `${getTeamDisplay(champs[0])} venceu a partida!`;
-        finalDesc = `Placar final após ${ROUNDS_PER_MATCH} rodadas — ${finalLines}.`;
+        const extraNote = roundNumber > ROUNDS_PER_MATCH ? ` (após prorrogação na ${roundNumber}ª rodada)` : '';
+        finalDesc = `Placar final após ${roundNumber} rodada${roundNumber === 1 ? '' : 's'}${extraNote} — ${finalLines}.`;
+      } else {
+        finalTitle = 'Empate na partida!';
+        finalDesc = `Após ${roundNumber} rodadas o placar ficou igual: ${finalLines}.`;
       }
     } else if (reason === 'batida') {
       finalTitle = `${players[winnerSeat].name} bateu!`;
-      finalDesc = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH}: ${getTeamDisplay(winningTeam)} ganhou +1 ponto. ${restartName} recomeça a próxima rodada.`;
+      finalDesc = `${roundOfText()}: ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${doubleEnd ? ' (bateu nas duas pontas)' : ''}. ${restartName} recomeça a próxima rodada.`;
     } else if (winningTeam !== null) {
       finalTitle = 'Jogo trancado!';
-      finalDesc = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH}: ninguém tinha peça que encaixasse. Menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts) ganhou +1 ponto. ${restartName} recomeça a próxima rodada.`;
+      finalDesc = `${roundOfText()}: ninguém tinha peça que encaixasse. Menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts) ganhou ${gainedText}. ${restartName} recomeça a próxima rodada.`;
     } else {
       finalTitle = 'Jogo trancado — empate!';
-      finalDesc = `Rodada ${roundNumber} de ${ROUNDS_PER_MATCH}: ninguém tinha peça que encaixasse e as menores somas empataram (${minSum} pts). Ninguém pontua. ${restartName} recomeça a próxima rodada.`;
+      finalDesc = `${roundOfText()}: ninguém tinha peça que encaixasse e as menores somas empataram (${minSum} pts). Ninguém pontua. ${restartName} recomeça a próxima rodada.`;
     }
 
     roundResult = {
-      reason, winningTeam, gained, matchOver, matchTie, champs,
+      reason, winningTeam, gained, doubleEnd, matchOver, matchTie, champs,
+      roundWins: roundWins.slice(),
       teamSums, teamLines, perPlayer,
       restartSeat, restartName,
       winningTile: lastWinningTile ? { ...lastWinningTile } : null,
@@ -3163,7 +3209,7 @@
         store.progress = null;
         matchInProgress = false;
       } else {
-        store.progress = { mode, scores: scores.slice(), nextRound: roundNumber + 1, lastWinnerSeat };
+        store.progress = { mode, scores: scores.slice(), roundWins: roundWins.slice(), nextRound: roundNumber + 1, lastWinnerSeat };
         matchInProgress = true;
       }
       persist();
@@ -3177,10 +3223,9 @@
 
   function openRoundModal() {
     if (!roundResult) return;
-    if (onlineRole === 'guest') return;
     roundModalOpen = true;
     renderAll();
-    broadcastState();
+    if (onlineRole === 'host') broadcastState();
   }
 
   function renderRoundOverlays() {
@@ -3191,9 +3236,9 @@
       roundBannerTitle.textContent = roundResult.bannerTitle;
       roundBannerDesc.textContent = roundResult.bannerDesc;
       roundBanner.hidden = false;
-      const isGuest = onlineRole === 'guest';
-      roundBannerBtn.hidden = isGuest;
-      roundBannerWait.hidden = !isGuest;
+      // Todos (inclusive convidados) podem abrir o resultado da rodada
+      roundBannerBtn.hidden = false;
+      roundBannerWait.hidden = true;
     } else {
       roundBanner.hidden = true;
     }
@@ -3264,13 +3309,15 @@
 
       roundModal.classList.add('open');
       const isGuest = onlineRole === 'guest';
-      modalNextBtn.style.display = isGuest ? 'none' : 'inline-flex';
-      if (r.matchOver) {
+      modalNextBtn.style.display = 'inline-flex';
+      modalNewMatchBtn.style.display = (!isGuest && !r.matchOver) ? 'inline-flex' : 'none';
+      if (isGuest) {
+        // Convidado só visualiza o resultado; o anfitrião controla a próxima rodada
+        modalNextBtn.textContent = 'Fechar';
+      } else if (r.matchOver) {
         modalNextBtn.textContent = 'Jogar novamente';
-        modalNewMatchBtn.style.display = 'none';
       } else {
         modalNextBtn.textContent = 'Próxima rodada';
-        modalNewMatchBtn.style.display = isGuest ? 'none' : 'inline-flex';
       }
     } else {
       roundModal.classList.remove('open');
@@ -3332,7 +3379,7 @@
     if (mode === '2j' || mode === '1v1') {
       const opp = players.find(p => p.team === oppTeam);
       l0.textContent = 'Você';
-      l1.textContent = onlineRole ? ((opp && opp.name) || 'Rival') : 'CPU';
+      l1.textContent = onlineRole ? ((opp && opp.name) || 'Rival') : 'Bot';
     } else {
       l0.textContent = 'Nós';
       l1.textContent = 'Eles';
@@ -3413,7 +3460,7 @@
     if (!roundActive) {
       if (board.length === 0) {
         if (roundResult) return { dot: '', text: roundModalOpen ? 'Rodada encerrada' : 'Veja o resultado da rodada' };
-        if (matchInProgress) return { dot: '', text: `Pronto para continuar — rodada ${roundNumber}/${ROUNDS_PER_MATCH}` };
+        if (matchInProgress) return { dot: '', text: `Pronto para continuar - ${roundLowerText()}` };
         return { dot: '', text: 'Pronto para começar' };
       }
       return { dot: '', text: 'Rodada encerrada' };
@@ -3672,8 +3719,8 @@
         btnHomeStart.style.display = 'none';
         homeExtra.style.display = 'none';
       } else if (matchInProgress && onlineRole === null) {
-        emptyMsgSub.textContent = `Partida em andamento — rodada ${roundNumber} de ${ROUNDS_PER_MATCH}. Toque para continuar de onde parou.`;
-        btnHomeStart.textContent = `Continuar partida (rodada ${roundNumber}/${ROUNDS_PER_MATCH})`;
+        emptyMsgSub.textContent = `Partida em andamento — ${roundLowerText()}. Toque para continuar de onde parou.`;
+        btnHomeStart.textContent = `Continuar partida (${roundLowerText()})`;
         btnHomeStart.style.display = 'inline-flex';
         homeExtra.style.display = 'flex';
       } else {
@@ -3692,7 +3739,7 @@
     boardEmptyMsg.style.display = 'none';
     const ends = getOpenEnds();
     openEndsChip.style.visibility = 'visible';
-    hudRound.textContent = `Rodada ${roundNumber}/${ROUNDS_PER_MATCH}`;
+    hudRound.textContent = roundHudText();
     hudLeft.textContent = ends.left;
     hudRight.textContent = ends.right;
 
@@ -3903,7 +3950,7 @@
   }
 
   function renderAll() {
-    hudRound.textContent = `Rodada ${roundNumber}/${ROUNDS_PER_MATCH}`;
+    hudRound.textContent = roundHudText();
     renderScoreboard();
     renderOpponents();
     renderBoneyard();
@@ -4086,7 +4133,7 @@
       badge.className = 'lobby-badge';
       if (isHostSeat) {
         badge.classList.add('host');
-        badge.textContent = p.id === mySeat ? 'Você · Host' : 'Host';
+        badge.textContent = p.id === mySeat ? 'Você — Anfitrião' : 'Anfitrião';
       } else if (occupied) {
         badge.classList.add('online');
         badge.textContent = p.id === mySeat ? 'Você' : 'Online';
@@ -5058,6 +5105,8 @@
     renderAll();
     if (showMsg) showToast('Você saiu da sala.', 1500);
   }
+
+
   // ===================== Eventos =====================
   function hasMatchToLose() {
     if (onlineRole !== null) return false;
@@ -5408,6 +5457,24 @@
   }, 500);
 
   // ---------- Inicialização ----------
+  // Intercepta tecla voltar / histórico
+  window.addEventListener('popstate', (e) => {
+    e.preventDefault();
+    history.pushState(null, '', location.href);
+    openConfirm({
+      title: 'Sair do jogo?',
+      desc: 'Deseja realmente sair da partida e voltar à tela inicial?',
+      okLabel: 'Sair',
+      cancelLabel: 'Continuar jogando'
+    }).then((ok) => {
+      if (ok) {
+        if (onlineRole !== null) leaveOnlineRoom(true);
+        else resetToHome();
+      }
+    });
+  });
+  try { history.pushState(null, '', location.href); } catch (_) {}
+
   registerServiceWorker();
   boot();
 })();
