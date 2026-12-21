@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -613,20 +613,26 @@
   .hand-scroll {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: center;
     gap: 10px;
     overflow: visible;
     width: 100%;
     max-width: 100%;
-    padding: 10px 4px 4px;
+    padding: 10px 4px 6px;
   }
 
   .hand-tile {
-    width: 48px;
-    height: 96px;
+    --tw: 48px;
+    width: var(--tw);
+    height: calc(var(--tw) * 2);
     cursor: pointer;
     transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1.2), box-shadow 0.16s ease, opacity 0.16s ease;
+  }
+  /* Buchas ficam na transversal (deitadas) */
+  .hand-tile.horizontal {
+    width: calc(var(--tw) * 2);
+    height: var(--tw);
   }
   .hand-tile.playable {
     box-shadow:
@@ -1116,8 +1122,7 @@
       flex-wrap: wrap;
     }
     .hand-tile {
-      width: clamp(34px, calc((100vw - 54px) / 7), 44px);
-      height: clamp(68px, calc(((100vw - 54px) / 7) * 2), 88px);
+      --tw: clamp(34px, calc((100vw - 54px) / 7), 44px);
       border-radius: 6px;
     }
     .hand-tile.playable:hover { transform: translateY(-6px); }
@@ -1132,8 +1137,7 @@
     .btn-icon { width: 27px; height: 27px; }
     .hand-scroll { gap: 4px; }
     .hand-tile {
-      width: clamp(31px, calc((100vw - 44px) / 7), 40px);
-      height: clamp(62px, calc(((100vw - 44px) / 7) * 2), 80px);
+      --tw: clamp(31px, calc((100vw - 44px) / 7), 40px);
     }
   }
 
@@ -1349,6 +1353,89 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* --- Modais roláveis sem barra de rolagem visível --- */
+  .modal {
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .modal::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* Regras: cabeçalho e botão fixos, só a lista rola */
+  #rules-modal .modal {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    padding-bottom: 14px;
+  }
+  #rules-modal .modal h2 { flex-shrink: 0; }
+  #rules-modal .rules-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-right: 4px;
+  }
+  #rules-modal .rules-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  #rules-modal .modal-footer { flex-shrink: 0; }
+
+  /* --- Tela inicial: convidar amigos + nome salvo no dispositivo --- */
+  .home-extra {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .board-empty-msg .home-extra button,
+  .home-extra .online-input { pointer-events: auto; }
+  .board-empty-msg .home-extra .btn-invite { margin-top: 0; }
+  .btn-action.btn-invite {
+    border-color: rgba(74, 222, 128, 0.55);
+    color: #bbf7d0;
+    background: rgba(22, 163, 74, 0.18);
+  }
+  .btn-action.btn-invite:hover { background: rgba(22, 163, 74, 0.3); }
+  .home-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: rgba(248, 245, 236, 0.78);
+  }
+  .home-name-row label { font-weight: 700; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+  .home-name-row .online-input {
+    width: 150px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    text-align: center;
+  }
+
+  /* --- Sala online: botão de remover jogador (anfitrião) --- */
+  .lobby-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .lobby-kick {
+    padding: 3px 9px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    background: rgba(248, 113, 113, 0.12);
+    color: #fca5a5;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .lobby-kick:hover { background: rgba(248, 113, 113, 0.26); }
+  .lobby-seat .lobby-left { min-width: 0; }
+  .lobby-seat .lobby-left strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
   @media (max-width: 640px) {
     .btn-pill.cpu-btn { padding: 0 7px; font-size: 0.66rem; }
     .round-banner { padding: 8px 10px; bottom: 6px; }
@@ -1389,7 +1476,7 @@
     <div class="header-actions">
       <button class="btn-pill cpu-btn" id="btn-cpu" title="Dificuldade da CPU (clique para alternar)">CPU: Médio</button>
       <button class="btn-pill mode-btn" id="btn-mode" title="Alternar modo de jogo">2 jog.</button>
-      <button class="btn-pill online-btn" id="btn-online" title="Jogar online com até 4 pessoas"><span class="online-dot" id="online-dot"></span><span id="online-btn-label">Online</span></button>
+      <button class="btn-pill online-btn" id="btn-online" title="Sala online (código da sala)" style="display:none"><span class="online-dot" id="online-dot"></span><span id="online-btn-label">Online</span></button>
       <button class="btn-icon" id="btn-sound" title="Som ligado/desligado" aria-label="Alternar som">
         <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <svg id="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -1432,6 +1519,13 @@
         <strong>Dominó Clássico</strong>
         <span id="empty-msg-sub">Escolha um modo acima ou clique abaixo para sortear quem começa.</span>
         <button type="button" class="btn-action btn-gold" id="btn-home-start">Iniciar partida (Sorteio)</button>
+        <div class="home-extra" id="home-extra">
+          <button type="button" class="btn-action btn-invite" id="btn-invite">Convidar amigos</button>
+          <div class="home-name-row">
+            <label for="home-name-input">Seu nome</label>
+            <input class="online-input" id="home-name-input" type="text" maxlength="14" placeholder="Ex: João" autocomplete="nickname" spellcheck="false">
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1459,7 +1553,7 @@
 <div class="modal-backdrop" id="online-modal">
   <div class="modal">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <h2 style="margin-bottom:4px">Jogar Online</h2>
+      <h2 style="margin-bottom:4px">Convidar amigos (online)</h2>
       <button class="btn-icon" id="online-close" aria-label="Fechar">×</button>
     </div>
 
@@ -1557,7 +1651,9 @@
       <li><strong>Modos:</strong> 2, 3 ou 4 jogadores individuais ou 2 duplas. No modo online você escolhe se completa lugares vazios com CPU e se ativa o tempo de 30s por jogada (quem estourar joga ou passa automaticamente).</li>
       <li><strong>CPU:</strong> use o botão <em>CPU</em> no topo para alternar entre Fácil, Médio e Difícil.</li>
       <li><strong>Histórico:</strong> o botão <em>Histórico</em> no painel da mão mostra todas as jogadas, compras e passes da rodada atual.</li>
-      <li><strong>Online (até 4 pessoas):</strong> crie uma sala e compartilhe o código. Se um jogador cair, a CPU assume e ele pode voltar pelo mesmo código; se o anfitrião sair, a sala é transferida para outro jogador. Se o Wi-Fi bloquear a conexão entre celulares, teste no 4G/5G.</li>
+      <li><strong>Mão organizada:</strong> suas peças ficam agrupadas pelo maior número possível de peças com o mesmo número lado a lado, da menor para a maior, alinhadas pelo topo; as buchas (peças iguais, como 6|6) aparecem na transversal.</li>
+      <li><strong>Seu nome:</strong> o nome digitado na tela inicial fica salvo neste dispositivo (navegador) e é usado nas salas online; você pode alterá-lo quando quiser.</li>
+      <li><strong>Online (até 4 pessoas):</strong> toque em <em>Convidar amigos</em> para criar uma sala e compartilhe o código (ou entre com um código). O anfitrião vê o código da sala no botão verde no topo e pode desconectar um jogador pelo botão <em>Desconectar</em>, deixando a vaga livre. Se um jogador cair sozinho, o jogo tenta reconectá-lo; se não for possível a tempo, a vaga é liberada para outra pessoa (ou para ele mesmo) entrar de novo. Se o anfitrião sair, a sala é transferida para outro jogador. Se o Wi-Fi bloquear a conexão entre celulares, teste no 4G/5G.</li>
       <li><strong>Instalar no celular:</strong> com o jogo hospedado em <code>https://</code>, use o botão <em>Instalar</em> ou o menu do navegador (<em>Adicionar à tela inicial</em>). Depois de instalado uma vez, o jogo abre offline.</li>
     </ul>
     <div class="modal-footer">
@@ -1600,8 +1696,8 @@
   const PROTOCOL_VERSION = 2;
   const ROUNDS_PER_MATCH = 5;
   const TURN_TIME_MS = 30000;
-  const SEAT_GRACE_MS = 120000;
-  const RECONNECT_WINDOW_MS = 30000;
+  const SEAT_GRACE_MS = 30000;   // tempo que a vaga fica reservada tentando reconectar o convidado
+  const RECONNECT_WINDOW_MS = 45000; // convidado continua tentando voltar um pouco além da reserva
   const GUEST_CONNECT_TIMEOUT_MS = 12000;
   const TAKEOVER_WINDOW_MS = 14000;
   const CPU_LEVELS = ['easy', 'medium', 'hard'];
@@ -1616,20 +1712,17 @@
   const STORAGE_KEY = 'domino-classico-v2';
   const PEER_PREFIX = 'domino-br-sala-';
 
+  // Só STUN: os antigos servidores TURN públicos (openrelay) saíram do ar e travavam
+  // a abertura da conexão; sem iceCandidatePoolSize a conexão direta abre em <1s.
   const PEER_CONFIG = {
     debug: 1,
     config: {
-      sdpSemantics: 'unified-plan',
-      iceCandidatePoolSize: 4,
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:stun.services.mozilla.com' },
-        { urls: 'stun:global.stun.twilio.com:3478' },
-        { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-        { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-        { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+        { urls: 'stun:global.stun.twilio.com:3478' }
       ]
     }
   };
@@ -1741,6 +1834,9 @@
   const boardEmptyMsg = document.getElementById('board-empty-msg');
   const emptyMsgSub = document.getElementById('empty-msg-sub');
   const btnHomeStart = document.getElementById('btn-home-start');
+  const btnInvite = document.getElementById('btn-invite');
+  const homeNameInput = document.getElementById('home-name-input');
+  const homeExtra = document.getElementById('home-extra');
   const openEndsChip = document.getElementById('open-ends-chip');
   const hudRound = document.getElementById('hud-round');
   const hudLeft = document.getElementById('hud-left');
@@ -1833,6 +1929,38 @@
   function sanitizeName(raw) {
     const s = String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 14);
     return s || 'Jogador';
+  }
+
+  // Nome enquanto o usuário digita: pode ficar vazio (o padrão "Jogador" entra ao sair do campo)
+  function cleanNameInput(raw) {
+    return String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trimStart().slice(0, 14);
+  }
+
+  // Nome personalizado do jogador local (offline). Sem nome personalizado, continua "Você".
+  function customLocalName() {
+    const n = store.name && store.name !== 'Jogador' ? sanitizeName(store.name) : '';
+    return n;
+  }
+
+  // Mantém os dois campos de nome (tela inicial e modal online) iguais e salvos no dispositivo
+  function syncNameInputs(value, except) {
+    if (homeNameInput && homeNameInput !== except && homeNameInput.value !== value) homeNameInput.value = value;
+    if (onlineNameInput && onlineNameInput !== except && onlineNameInput.value !== value) onlineNameInput.value = value;
+  }
+
+  function onNameInput(el) {
+    const clean = cleanNameInput(el.value);
+    if (clean) { store.name = clean; persist(); }
+    syncNameInputs(clean, el);
+    applyLocalPlayerName();
+  }
+
+  function onNameCommit(el) {
+    const clean = sanitizeName(el.value);
+    if (el.value !== clean) el.value = clean;
+    syncNameInputs(clean, null);
+    if (store.name !== clean || !clean) { store.name = clean; persist(); }
+    applyLocalPlayerName();
   }
 
   function sanitizeRoomCode(raw) {
@@ -2132,7 +2260,6 @@
     })();
     return peerLoadPromise;
   }
-
   // ===================== Regras / motor =====================
   function createDeck() {
     const deck = [];
@@ -2232,8 +2359,26 @@
     if (!p) return false;
     if (seatIdx === mySeat) return false; // jogador local (host ou offline) é sempre humano
     if (onlineRole === 'guest') return !p.isHuman; // convidado só observa: quem não é humano é CPU
-    if (onlineRole === 'host') return fillWithCpu && !guestConns[seatIdx];
+    // No host, qualquer assento sem convidado conectado é conduzido pela CPU enquanto
+    // o jogador tenta reconectar — inclusive no modo "sem CPU", para o jogo não travar.
+    if (onlineRole === 'host') return !guestConns[seatIdx];
     return !p.isHuman;
+  }
+
+  // Nome de um assento vago (após o convidado sair de vez ou ser desconectado pelo anfitrião)
+  function vacantSeatName(seatId) {
+    return fillWithCpu ? cpuNameForSeat(seatId) : `Jogador ${seatId + 1}`;
+  }
+
+  // Reflete o nome salvo no dispositivo no jogador local (apenas em partidas offline)
+  function applyLocalPlayerName() {
+    if (onlineRole !== null) return;
+    const p = players[mySeat];
+    if (!p || !p.isHuman) return;
+    const custom = customLocalName();
+    p.name = custom || 'Você';
+    p.short = custom ? custom.slice(0, 2).toUpperCase() : 'VC';
+    renderAll();
   }
 
   function cpuNameForSeat(id) {
@@ -2276,10 +2421,11 @@
     const list = (forOnlineLobby ? lobbyNames : localNames)[mode] || localNames['2j'];
     const teams = mode === '2v2' ? [0, 1, 0, 1] : list.map((_, i) => i);
     const localShorts = { 1: 'LE', 2: 'PC', 3: 'OE' };
+    const custom = customLocalName();
     players = list.map((name, i) => ({
       id: i,
-      name,
-      short: i === 0 ? 'VC' : (mode === '2v2' && !forOnlineLobby ? localShorts[i] : `J${i + 1}`),
+      name: i === 0 && custom ? custom : name,
+      short: i === 0 && custom ? custom.slice(0, 2).toUpperCase() : (i === 0 ? 'VC' : (mode === '2v2' && !forOnlineLobby ? localShorts[i] : `J${i + 1}`)),
       team: teams[i],
       isHuman: i === 0,
       hand: []
@@ -3077,7 +3223,6 @@
       roundModal.classList.remove('open');
     }
   }
-
   // ===================== Renderização =====================
   function renderScoreboard() {
     const myTeam = players[mySeat] ? players[mySeat].team : 0;
@@ -3238,12 +3383,90 @@
     statusText.textContent = info.text;
   }
 
-  function sortHand() {
-    const h = players[mySeat] && players[mySeat].hand;
-    if (!h || h.length < 2) return;
-    h.sort((x, y) => (Math.max(y.a, y.b) - Math.max(x.a, x.b)) || ((y.a + y.b) - (x.a + x.b)) || (y.a - x.a) || (y.id - x.id));
-    renderHandAndControls();
-    showToast('Mão organizada', 900);
+  // ===================== Ordem da mão =====================
+  // Agrupa o maior número possível de peças de mesmo número lado a lado.
+  // Critério: maximizar os pares vizinhos que compartilham um número; no empate,
+  // começa pelas buchas (da maior para a menor) e depois agrupa pelo menor número
+  // de cada peça — ex.: 4|4, 4|3, 4|1, 2|1, 2|4, 2|6.
+  function handTileKey(t) {
+    const mx = Math.max(t.a, t.b);
+    const mn = Math.min(t.a, t.b);
+    return [t.a === t.b ? 0 : 1, -mn, -mx];
+  }
+
+  function compareTileKeys(x, y) {
+    for (let i = 0; i < 3; i++) {
+      if (x[i] !== y[i]) return x[i] - y[i];
+    }
+    return 0;
+  }
+
+  function tilesShareNumber(t1, t2) {
+    return t1.a === t2.a || t1.a === t2.b || t1.b === t2.a || t1.b === t2.b;
+  }
+
+  function orderHandTiles(hand) {
+    const n = hand.length;
+    if (n < 2) return hand.slice();
+    const keys = hand.map(handTileKey);
+    const order = hand.map((_, i) => i).sort((i, j) => compareTileKeys(keys[i], keys[j]) || hand[i].id - hand[j].id);
+    if (n <= 11) {
+      const full = (1 << n) - 1;
+      const adj = hand.map(t1 => hand.map(t2 => (tilesShareNumber(t1, t2) ? 1 : 0)));
+      const ranked = new Array(n);
+      order.forEach((idx, r) => { ranked[idx] = r; });
+      const memo = new Map();
+      function better(a, b) {
+        if (!b) return true;
+        if (a.count !== b.count) return a.count > b.count;
+        for (let i = 0; i < a.seq.length; i++) {
+          const ra = ranked[a.seq[i]];
+          const rb = ranked[b.seq[i]];
+          if (ra !== rb) return ra < rb;
+        }
+        return false;
+      }
+      function solve(mask, last) {
+        const key = mask * n + last;
+        if (memo.has(key)) return memo.get(key);
+        let best = null;
+        if (mask === full) {
+          best = { count: 0, seq: [last] };
+        } else {
+          for (let j = 0; j < n; j++) {
+            if (mask & (1 << j)) continue;
+            const sub = solve(mask | (1 << j), j);
+            const cand = { count: sub.count + adj[last][j], seq: [last].concat(sub.seq) };
+            if (better(cand, best)) best = cand;
+          }
+        }
+        memo.set(key, best);
+        return best;
+      }
+      let best = null;
+      for (let s = 0; s < n; s++) {
+        const cand = solve(1 << s, s);
+        if (better(cand, best)) best = cand;
+      }
+      return best.seq.map(i => hand[i]);
+    }
+    // Mãos grandes (raro): guloso — começa pela menor peça e emenda sempre que há número em comum
+    const used = new Array(n).fill(false);
+    const result = [];
+    let cur = order[0];
+    used[cur] = true;
+    result.push(hand[cur]);
+    while (result.length < n) {
+      let next = -1;
+      for (const j of order) {
+        if (!used[j] && tilesShareNumber(hand[cur], hand[j])) { next = j; break; }
+      }
+      if (next === -1) next = order.find(j => !used[j]);
+      used[next] = true;
+      result.push(hand[next]);
+      cur = next;
+    }
+    return result;
   }
 
   function makeMiniBtn(label, onClick, title) {
@@ -3317,12 +3540,11 @@
         dockActions.appendChild(passBtn);
       }
     }
-    if (human.hand.length > 1) dockActions.appendChild(makeMiniBtn('Organizar', sortHand, 'Ordenar as peças da mão'));
     dockActions.appendChild(makeMiniBtn('Histórico', openHistory, 'Ver jogadas, compras e passes da rodada'));
 
-    // Peças da mão
+    // Peças da mão: sempre organizadas por número; buchas (peças iguais) na transversal
     playerHandEl.innerHTML = '';
-    human.hand.forEach(tile => {
+    orderHandTiles(human.hand).forEach(tile => {
       const sides = isHumanTurn ? getValidSides(tile) : [];
       const isPlayable = isHumanTurn && sides.length > 0;
       const isSelected = tile.id === selectedTileId;
@@ -3331,7 +3553,8 @@
       else if (isPlayable) extra += ' playable';
       else extra += ' disabled';
 
-      const el = createTileEl(tile.a, tile.b, 'vertical', extra);
+      const orientation = tile.a === tile.b ? 'horizontal' : 'vertical';
+      const el = createTileEl(tile.a, tile.b, orientation, extra);
       el.dataset.tileId = String(tile.id);
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `Peça ${tile.a} e ${tile.b}${isPlayable ? ' (jogável)' : ''}`);
@@ -3369,14 +3592,17 @@
       if (roundActive) {
         emptyMsgSub.textContent = 'Toque em uma peça destacada para iniciar.';
         btnHomeStart.style.display = 'none';
+        homeExtra.style.display = 'none';
       } else if (matchInProgress && onlineRole === null) {
         emptyMsgSub.textContent = `Partida em andamento — rodada ${roundNumber} de ${ROUNDS_PER_MATCH}. Toque para continuar de onde parou.`;
         btnHomeStart.textContent = `Continuar partida (rodada ${roundNumber}/${ROUNDS_PER_MATCH})`;
         btnHomeStart.style.display = 'inline-flex';
+        homeExtra.style.display = 'flex';
       } else {
-        emptyMsgSub.textContent = `Partida de ${ROUNDS_PER_MATCH} rodadas. Toque abaixo para sortear quem começa ou clique em Online para jogar com amigos.`;
+        emptyMsgSub.textContent = `Partida de ${ROUNDS_PER_MATCH} rodadas. Toque em "Iniciar partida" para sortear quem começa ou em "Convidar amigos" para jogar online.`;
         btnHomeStart.textContent = 'Iniciar partida (Sorteio)';
         btnHomeStart.style.display = onlineRole === 'guest' ? 'none' : 'inline-flex';
+        homeExtra.style.display = onlineRole === 'guest' ? 'none' : 'flex';
       }
       openEndsChip.style.visibility = 'hidden';
       boardStage.style.width = '1px';
@@ -3601,7 +3827,6 @@
     renderHandAndControls();
     renderRoundOverlays();
   }
-
   // ===================== Online (P2P / PeerJS) =====================
   let guestJoinName = 'Jogador';
   let guestInitialAttempts = 0;
@@ -3659,6 +3884,7 @@
     guestInitialAttempts = 0;
     guestJoinName = pend.name;
     store.name = pend.name;
+    syncNameInputs(pend.name, null);
     onlineRoomCode = pend.code;
     myToken = pend.token;
     mySeat = 0;
@@ -3693,11 +3919,23 @@
     onlineMsg.classList.toggle('ok', isOk);
   }
 
+  // Nome usado ao criar/entrar numa sala: o que está no campo (sincronizado com o nome salvo)
+  function resolvePlayerName() {
+    const clean = sanitizeName(onlineNameInput.value || homeNameInput.value || store.name);
+    store.name = clean;
+    persist();
+    syncNameInputs(clean, null);
+    return clean;
+  }
+
   function setOnlineBadge() {
     const connected = onlineRole !== null;
     btnOnline.classList.toggle('connected', connected);
     onlineDot.classList.toggle('live', connected);
-    onlineBtnLabel.textContent = connected ? (onlineRoomCode || 'Sala') : 'Online';
+    onlineBtnLabel.textContent = connected ? (onlineRoomCode || 'Sala') : 'Sala';
+    // Na tela inicial o botão de online é o "Convidar amigos"; o do topo só aparece quando há sala
+    btnOnline.style.display = connected ? 'inline-flex' : 'none';
+    btnInvite.textContent = connected ? 'Ver sala / convidar amigos' : 'Convidar amigos';
     btnMode.disabled = connected;
     btnMode.style.opacity = connected ? '0.45' : '1';
     updateCpuBtnLabel();
@@ -3774,8 +4012,31 @@
         badge.textContent = fillWithCpu ? 'CPU' : 'Livre';
       }
 
+      const right = document.createElement('div');
+      right.className = 'lobby-right';
+      right.appendChild(badge);
+      if (isHostView && p.id !== mySeat) {
+        if (occupied) {
+          const kick = document.createElement('button');
+          kick.type = 'button';
+          kick.className = 'lobby-kick';
+          kick.textContent = 'Desconectar';
+          kick.title = `Desconectar ${p.name} e deixar a vaga aberta`;
+          kick.addEventListener('click', () => kickGuest(p.id));
+          right.appendChild(kick);
+        } else if (offline) {
+          const rel = document.createElement('button');
+          rel.type = 'button';
+          rel.className = 'lobby-kick';
+          rel.textContent = 'Liberar';
+          rel.title = 'Liberar a vaga agora, sem esperar a reconexão';
+          rel.addEventListener('click', () => releaseSeat(p.id, 'manual'));
+          right.appendChild(rel);
+        }
+      }
+
       row.appendChild(left);
-      row.appendChild(badge);
+      row.appendChild(right);
       lobbyList.appendChild(row);
     });
 
@@ -3932,17 +4193,48 @@
     return free ? free.id : null;
   }
 
+  // Libera de vez o assento de um convidado que não voltou (ou que o anfitrião desconectou).
+  // A vaga fica aberta: outra pessoa — ou o próprio jogador, com um novo token — pode entrar.
+  function releaseSeat(seatId, reason) {
+    if (onlineRole !== 'host') return;
+    const p = players[seatId];
+    if (!p) return;
+    if (seatGraceTimers[seatId]) { clearTimeout(seatGraceTimers[seatId]); delete seatGraceTimers[seatId]; }
+    delete seatTokens[seatId];
+    if (guestConns[seatId]) {
+      const conn = guestConns[seatId];
+      delete guestConns[seatId];
+      sendMsg(conn, { type: 'KICK' });
+      setTimeout(() => { try { conn.close(); } catch (_) {} }, 180);
+    }
+    const oldName = p.name;
+    p.isHuman = false;
+    p.name = vacantSeatName(seatId);
+    p.short = p.name.slice(0, 2).toUpperCase();
+    if (reason === 'kicked') announceToast(`${oldName} foi desconectado — vaga liberada.`, 2400);
+    else if (reason === 'expired') announceToast(`${oldName} não reconectou — vaga liberada.`, 2600);
+    else announceToast(`Vaga de ${oldName} liberada.`, 2000);
+    renderLobbyIfOpen();
+    broadcastState();
+    // Se era a vez desse assento, a CPU passa a conduzir o turno
+    if (roundActive && currentSeat === seatId) beginTurn();
+  }
+
+  function kickGuest(seatId) {
+    if (onlineRole !== 'host' || seatId === mySeat) return;
+    if (!guestConns[seatId]) return;
+    releaseSeat(seatId, 'kicked');
+    showToast('Jogador desconectado. A vaga ficou aberta.', 2200);
+  }
+
+  // O convidado sumiu: a CPU o substitui por até SEAT_GRACE_MS enquanto ele tenta voltar.
+  // Se não voltar a tempo, releaseSeat() libera a vaga de vez.
   function startSeatGrace(seatId) {
     if (seatGraceTimers[seatId]) clearTimeout(seatGraceTimers[seatId]);
     seatGraceTimers[seatId] = setTimeout(() => {
       delete seatGraceTimers[seatId];
       if (guestConns[seatId] || onlineRole !== 'host') return;
-      delete seatTokens[seatId];
-      const pp = players[seatId];
-      if (pp) { pp.isHuman = false; pp.name = cpuNameForSeat(seatId); pp.short = 'IA'; }
-      renderLobbyIfOpen();
-      renderAll();
-      broadcastState();
+      releaseSeat(seatId, 'expired');
     }, SEAT_GRACE_MS);
   }
 
@@ -3990,8 +4282,8 @@
     if (onlineRole !== 'host') return;
     const p = players[seatId];
     if (!p) return;
-    p.isHuman = false; // CPU assume enquanto o jogador estiver fora
-    announceToast(`${p.name} desconectou (CPU assume) — pode voltar`, 2400);
+    p.isHuman = false; // CPU assume enquanto o jogador tenta voltar
+    announceToast(`${p.name} desconectou — tentando reconectar…`, 2400);
     startSeatGrace(seatId);
     renderLobbyIfOpen();
     broadcastState();
@@ -4077,9 +4369,7 @@
     destroyPeer();
     btnCreateRoom.disabled = true;
     mySeat = 0;
-    const hostName = sanitizeName(onlineNameInput.value);
-    store.name = hostName;
-    persist();
+    const hostName = resolvePlayerName();
     mode = onlineLobbyMode;
     onlineRole = 'host';
     setupPlayers(false, true);
@@ -4165,9 +4455,7 @@
       setOnlineError('Digite o código de 4 dígitos da sala.');
       return;
     }
-    guestJoinName = sanitizeName(onlineNameInput.value);
-    store.name = guestJoinName;
-    persist();
+    guestJoinName = resolvePlayerName();
     destroyPeer();
     joiningInProgress = true;
     guestInitialAttempts = 0;
@@ -4339,6 +4627,19 @@
       return;
     }
     if (data.type === 'CLOSED') { handleRoomClosed(); return; }
+    if (data.type === 'KICK') { handleKicked(); return; }
+  }
+
+  // O anfitrião desconectou este jogador: volta ao jogo local, sem tentar reentrar
+  function handleKicked() {
+    if (onlineRole !== 'guest') return;
+    const c = hostConn;
+    hostConn = null;
+    if (c) { try { c.close(); } catch (_) {} }
+    clearReconnectState();
+    cancelTakeover();
+    leaveOnlineRoom(false);
+    showToast('Você foi desconectado da sala pelo anfitrião.', 3200);
   }
 
   function handleGuestConnClose(conn) {
@@ -4673,7 +4974,6 @@
     renderAll();
     if (showMsg) showToast('Você saiu da sala.', 1500);
   }
-
   // ===================== Eventos =====================
   function hasMatchToLose() {
     if (onlineRole !== null) return false;
@@ -4756,6 +5056,7 @@
     iconSoundOn.style.display = soundEnabled ? 'block' : 'none';
     iconSoundOff.style.display = soundEnabled ? 'none' : 'block';
     onlineNameInput.value = store.name;
+    syncNameInputs(store.name, null);
     fillWithCpu = true;
 
     let restored = false;
@@ -4947,18 +5248,21 @@
   drawActionBtn.addEventListener('click', () => runDraw());
 
   // Modal online
-  btnOnline.addEventListener('click', () => {
+  function openOnlineModal() {
     setOnlineError('');
     if (onlineRole) {
       renderLobby();
     } else {
+      syncNameInputs(store.name, null);
       onlineSetupView.style.display = 'block';
       onlineLobbyView.style.display = 'none';
     }
     onlineModal.classList.add('open');
     // Carrega o PeerJS sob demanda (não bloqueia o carregamento do jogo offline)
     ensurePeerLoaded().catch(() => {});
-  });
+  }
+  btnOnline.addEventListener('click', openOnlineModal);
+  btnInvite.addEventListener('click', openOnlineModal);
   onlineClose.addEventListener('click', () => { onlineModal.classList.remove('open'); });
   onlineModal.addEventListener('click', (e) => {
     if (e.target === onlineModal) onlineModal.classList.remove('open');
@@ -4977,6 +5281,16 @@
   btnJoinRoom.addEventListener('click', () => { joinOnlineRoom(); });
   onlineCodeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinOnlineRoom(); });
   onlineNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') createOnlineRoom(); });
+
+  // Nome salvo no dispositivo: cada alteração fica gravada; ao sair do campo, completa com "Jogador" se vazio
+  [homeNameInput, onlineNameInput].forEach((el) => {
+    el.addEventListener('input', () => onNameInput(el));
+    el.addEventListener('blur', () => onNameCommit(el));
+    el.addEventListener('change', () => onNameCommit(el));
+  });
+  homeNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); onNameCommit(homeNameInput); homeNameInput.blur(); }
+  });
   btnCopyCode.addEventListener('click', () => copyRoomCode());
   btnLeaveRoom.addEventListener('click', () => { leaveOnlineRoom(true); });
   btnStartOnline.addEventListener('click', () => {
