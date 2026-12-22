@@ -1,7 +1,7 @@
 {
   "name": "Dominó Clássico",
   "short_name": "Dominó",
-  "description": "Jogo de dominó de 5 rodadas para jogar sozinho contra a CPU ou online com amigos.",
+  "description": "Jogo de dominó com rodadas de 5 mãos e partidas de 3 rodadas, para jogar sozinho contra a CPU ou online com amigos.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",

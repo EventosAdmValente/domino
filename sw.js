@@ -3,7 +3,7 @@
  * O PeerJS (online) é cacheado em tempo de execução quando disponível;
  * o jogo offline funciona sem ele.
  */
-const CACHE = 'domino-classico-v9';
+const CACHE = 'domino-classico-v13';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Terceiros (CDN do PeerJS): cache primeiro com fallback de rede
-  if (url.hostname.includes('jsdelivr.net') || url.hostname.includes('unpkg.com')) {
+  if (url.hostname.includes('jsdelivr.net') || url.hostname.includes('unpkg.com') || url.hostname.includes('cdnjs.cloudflare.com')) {
     event.respondWith(
       caches.match(req).then((cached) => cached || fetch(req).then((res) => {
         if (res && res.ok) {
@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }))
+      }).catch(() => new Response('', { status: 503, statusText: 'Offline' })))
     );
   }
 });

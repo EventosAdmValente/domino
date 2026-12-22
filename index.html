@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -135,20 +135,19 @@
   .scoreboard {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 0.82rem;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.78rem;
     white-space: nowrap;
   }
 
   .score-team {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 6px;
+    gap: 4px;
+    padding: 1px 5px;
     border-radius: 999px;
   }
   .score-team.active {
@@ -158,37 +157,44 @@
     color: var(--text-muted);
     font-weight: 600;
     font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: 0.01em;
   }
   .score-val {
     font-weight: 800;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     color: var(--ivory-top);
     font-variant-numeric: tabular-nums;
   }
   .score-sep {
-    color: rgba(255,255,255,0.28);
+    color: rgba(255,255,255,0.45);
     font-weight: 700;
   }
   .score-stack {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
     flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
   }
   .score-row {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: 5px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    max-width: 100%;
   }
   .score-row-label {
-    font-size: 0.54rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: var(--gold);
     white-space: nowrap;
   }
   .score-tally {
@@ -197,26 +203,29 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     white-space: nowrap;
     color: var(--text-muted);
+    max-width: 100%;
   }
   .tally-chip {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: 3px;
-    padding: 1px 7px;
+    padding: 1px 8px;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.28);
     border: 1px solid rgba(255, 255, 255, 0.08);
     line-height: 1.35;
+    max-width: 100%;
   }
   .tally-label {
-    font-size: 0.54rem;
+    font-size: 0.64rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--text-muted);
+    margin-right: 1px;
   }
   .tally-chip b {
     color: var(--gold);
@@ -1154,19 +1163,19 @@
     .brand span.title-text { display: none; }
     .brand-icon { width: 20px; height: 30px; }
     .scoreboard {
-      padding: 3px 7px;
-      font-size: 0.76rem;
-      gap: 4px;
+      padding: 0;
+      font-size: 0.74rem;
+      gap: 3px;
     }
-    .score-team { padding: 1px 4px; gap: 4px; }
-    .score-label { font-size: 0.66rem; }
-    .score-val { font-size: 0.88rem; }
+    .score-team { padding: 1px 4px; gap: 3px; }
+    .score-label { font-size: 0.68rem; }
+    .score-val { font-size: 0.84rem; }
     .score-stack { gap: 2px; }
-    .score-row { gap: 4px; }
-    .score-row-label { font-size: 0.48rem; }
-    .score-tally { font-size: 0.56rem; gap: 3px; }
-    .tally-chip { padding: 1px 5px; gap: 2px; }
-    .tally-label { font-size: 0.5rem; }
+    .score-row { gap: 4px; padding: 2px 8px; }
+    .score-row-label { font-size: 0.64rem; }
+    .score-tally { font-size: 0.62rem; gap: 2px; }
+    .tally-chip { padding: 1px 6px; gap: 3px; }
+    .tally-label { font-size: 0.6rem; }
     .header-actions { gap: 4px; }
     .btn-pill { padding: 0 8px; font-size: 0.7rem; height: 29px; }
     .btn-icon { width: 29px; height: 29px; }
@@ -1205,7 +1214,7 @@
   @media (max-width: 390px) {
     header { padding: 5px 6px; gap: 4px; }
     .brand-icon { width: 18px; height: 27px; }
-    .scoreboard { padding: 2px 6px; font-size: 0.72rem; }
+    .scoreboard { padding: 0; font-size: 0.7rem; }
     .btn-pill { padding: 0 7px; font-size: 0.68rem; height: 27px; }
     .btn-icon { width: 27px; height: 27px; }
     .hand-scroll { gap: 4px; }
@@ -1308,12 +1317,10 @@
   .hud-round {
     font-weight: 800;
     color: var(--gold);
-    margin-right: 2px;
+    margin-right: 0;
   }
   .hud-round::after {
-    content: "·";
-    color: rgba(255,255,255,0.35);
-    margin-left: 5px;
+    display: none;
   }
 
   /* --- Assentos: jogador desconectado --- */
@@ -1536,8 +1543,8 @@
     </div>
 
     <div class="score-stack">
-      <div class="score-row" title="Pontos da rodada atual (quem fizer 3 pontos vence a rodada)">
-        <span class="score-row-label" id="score-round-label">Rodada 1</span>
+      <div class="score-row" title="Mãos ganhas na rodada atual (vence quem ganhar 3 mãos)">
+        <span class="score-row-label" id="score-round-label">Mão 1/5:</span>
         <div class="scoreboard" id="scoreboard">
           <div class="score-team" id="score-team-0">
             <span class="score-label" id="label-team-0">Você</span>
@@ -1550,7 +1557,7 @@
           </div>
         </div>
       </div>
-      <div class="score-tally" id="score-tally" aria-label="Placar do set (rodadas ganhas) e do jogo (sets ganhos)" title="Set: rodadas ganhas no set atual (até 3) · Jogo: sets ganhos no jogo (até 2)"></div>
+      <div class="score-tally" id="score-tally" aria-label="Rodadas ganhas na partida e partidas ganhas" title="Rodada: rodadas ganhas na partida (até 2) · Partida: contador de partidas ganhas"></div>
     </div>
 
     <div class="header-actions">
@@ -1576,8 +1583,10 @@
     <div class="board-wrap" id="board-wrap">
       <div class="table-hud">
         <div class="hud-chip" id="open-ends-chip" style="visibility:hidden">
-          <span class="hud-round" id="hud-round">Set 1/3 · Rodada 1/5 · Mão 1/5</span>
-          Pontas: <span class="end-num" id="hud-left">6</span> — <span class="end-num" id="hud-right">6</span>
+          <span class="hud-round" id="hud-round">Pontas: 0 - 0</span>
+          <span style="display:none">
+            Pontas: <span class="end-num" id="hud-left">0</span> — <span class="end-num" id="hud-right">0</span>
+          </span>
         </div>
         <button class="hud-chip boneyard-btn" id="boneyard-chip" style="display:none">
           Monte: <strong id="boneyard-count">14</strong>
@@ -1630,10 +1639,10 @@
 </div>
 
 <!-- Online Multiplayer Modal -->
-<div class="modal-backdrop" id="online-modal">
+<div class="modal-backdrop" id="online-modal" role="dialog" aria-modal="true" aria-labelledby="online-modal-title">
   <div class="modal">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <h2 style="margin-bottom:4px">Convidar/Aceitar convite (online)</h2>
+      <h2 id="online-modal-title" style="margin-bottom:4px">Convidar/Aceitar convite (online)</h2>
       <button class="btn-icon" id="online-close" aria-label="Fechar">×</button>
     </div>
 
@@ -1691,7 +1700,7 @@
 </div>
 
 <!-- Draw (Sorteio) Modal -->
-<div class="modal-backdrop" id="draw-modal">
+<div class="modal-backdrop" id="draw-modal" role="dialog" aria-modal="true" aria-labelledby="draw-title">
   <div class="modal">
     <h2 id="draw-title">Sorteio inicial</h2>
     <p id="draw-desc">Cada jogador tira uma peça. A maior soma começa o jogo.</p>
@@ -1704,7 +1713,7 @@
 </div>
 
 <!-- Round / Match Modal -->
-<div class="modal-backdrop" id="round-modal">
+<div class="modal-backdrop" id="round-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <h2 id="modal-title">Fim da mão</h2>
     <p id="modal-desc"></p>
@@ -1717,21 +1726,21 @@
 </div>
 
 <!-- Rules Modal -->
-<div class="modal-backdrop" id="rules-modal">
+<div class="modal-backdrop" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
   <div class="modal">
-    <h2>Regras do Dominó</h2>
+    <h2 id="rules-modal-title">Regras do Dominó</h2>
     <ul class="rules-list">
       <li><strong>28 peças:</strong> de 0|0 (branco) até 6|6 (sena). Cada jogador recebe 7 peças.</li>
-      <li><strong>Jogo, set, rodada e mão:</strong> um <strong>jogo</strong> tem até <strong>3 sets</strong> (vence quem ganhar <strong>2 sets</strong>); cada <strong>set</strong> tem até <strong>5 rodadas</strong> (vence quem ganhar <strong>3 rodadas</strong>); cada <strong>rodada</strong> tem até <strong>5 mãos</strong> e vale pontos — vence quem fizer <strong>3 pontos</strong>. O ganhador da rodada soma +1 rodada no set e o ganhador do set soma +1 set no jogo.</li>
-      <li><strong>Empates e prorrogação:</strong> se após as 5 mãos ninguém tiver 3 pontos (ex.: 2×2 com uma mão trancada empatada), jogam-se mãos extras, uma a uma, até alguém chegar a 3. Se após as 5 rodadas ninguém tiver 3 vitórias (ex.: 2×2 com uma rodada empatada), jogam-se rodadas extras, uma a uma, até alguém chegar a 3. Se após os 3 sets ninguém tiver 2 vitórias (empate na liderança, possível com 3 ou 4 jogadores), jogam-se sets extras, um a um, até alguém chegar a 2.</li>
-      <li><strong>Início:</strong> é feito um sorteio de peças no início do jogo (a maior soma começa a primeira mão). Nas mãos seguintes, quem venceu a mão anterior recomeça; o vencedor da rodada começa a rodada seguinte e o vencedor do set começa o set seguinte, sem novo sorteio.</li>
+      <li><strong>Mão, rodada e partida:</strong> cada <strong>rodada</strong> tem <strong>5 mãos</strong> (vence quem ganhar <strong>3 mãos</strong>); cada <strong>partida</strong> tem <strong>3 rodadas</strong> (vence quem ganhar <strong>2 rodadas</strong>). O jogo mantém um <strong>contador contínuo de partidas ganhas</strong>.</li>
+      <li><strong>Empates e prorrogação:</strong> se após as 5 mãos da rodada ninguém tiver 3 vitórias (empate ou mãos trancadas empatadas), acresce-se uma mão extra, uma a uma, até alguém chegar a 3. Se após as 3 rodadas da partida ninguém tiver 2 vitórias (empate na liderança, possível com 3 ou 4 jogadores), acresce-se uma rodada extra, uma a uma, até alguém chegar a 2.</li>
+      <li><strong>Início:</strong> é feito um sorteio de peças no início do jogo (a maior soma começa a primeira mão). Nas mãos seguintes, quem venceu a mão anterior recomeça; o vencedor da rodada começa a rodada seguinte e o vencedor da partida começa a próxima partida, sem novo sorteio.</li>
       <li><strong>Como jogar:</strong> clique ou toque em uma peça destacada (também funciona com Tab + Enter). Se ela encaixar nas duas pontas diferentes, escolha a ponta nos botões do painel ou na mesa.</li>
-      <li><strong>Batida:</strong> quem ficar sem peças primeiro vence a mão. Cada mão vencida vale <strong>+1 ponto</strong>; se a peça final encaixar <strong>nas duas pontas</strong>, vale <strong>+2 pontos</strong>. A última peça jogada fica destacada no tabuleiro; use <em>Ver resultado</em> para abrir o resumo antes de seguir.</li>
-      <li><strong>Jogo trancado:</strong> se todos passarem a vez, vence a mão a equipe com a menor soma de pontos nas mãos (empate na menor soma não pontua). O resumo mostra a contagem por equipe.</li>
+      <li><strong>Batida e pontuação da mão:</strong> quem ficar sem peças primeiro vence a mão. Batida simples vale <strong>+1 ponto</strong>; se a peça encaixar <strong>nas duas pontas</strong>, vale <strong>+2 pontos</strong>; se bater com uma <strong>peça dupla (bucha)</strong>, vale <strong>+3 pontos</strong>. A última peça jogada fica destacada no tabuleiro; use <em>Ver resultado</em> para abrir o resumo antes de seguir.</li>
+      <li><strong>Jogo trancado:</strong> se todos passarem a vez, vence a mão a equipe com a menor soma de pontos nas mãos (+1 ponto; empate na menor soma não pontua). O resumo mostra a contagem por equipe.</li>
       <li><strong>Compra:</strong> nos modos 2 e 3 jogadores, quem não tem jogada compra do monte até poder jogar ou o monte acabar; ninguém é obrigado a passar com o monte cheio.</li>
       <li><strong>Modos:</strong> 2, 3 ou 4 jogadores individuais ou 2 duplas. No modo online você escolhe se completa lugares vazios com Bot e se ativa o tempo de 30s por jogada (quem estourar joga ou passa automaticamente).</li>
       <li><strong>Bot:</strong> use o botão <em>Nível</em> no topo para alternar entre Fácil, Médio e Difícil.</li>
-      <li><strong>Placar:</strong> no cabeçalho, <em>Rodada X</em> mostra os pontos da rodada atual, <em>Set X</em> mostra as rodadas ganhas no set atual e <em>Jogo</em> mostra os sets ganhos no jogo. O botão <em>Zerar placar</em> reinicia todos os contadores e volta para o set 1.</li>
+      <li><strong>Placar:</strong> no cabeçalho, o placar exibe 3 linhas: <em>Mão X/5</em> mostra as mãos ganhas na rodada atual (até 3), <em>Rodada X/3</em> mostra as rodadas ganhas na partida (até 2) e <em>Partida</em> mostra o contador contínuo de partidas ganhas. O botão <em>Zerar placar</em> reinicia todos os contadores e volta para a partida 1.</li>
       <li><strong>Histórico:</strong> o botão <em>Histórico</em> no painel da mão mostra todas as jogadas, compras e passes da mão atual.</li>
       <li><strong>Mão organizada:</strong> suas peças ficam agrupadas pelo maior número possível de peças com o mesmo número lado a lado, da menor para a maior, alinhadas pelo topo; as peças são giradas 180° quando necessário para os números iguais ficarem do mesmo lado. Na mão todas ficam na vertical (buchas inclusive); na mesa, as buchas (peças iguais, como 6|6) ficam sempre na transversal.</li>
       <li><strong>Seu nome:</strong> o nome digitado na tela inicial fica salvo neste dispositivo (navegador) e é usado nas salas online; você pode alterá-lo quando quiser.</li>
@@ -1776,13 +1785,11 @@
   'use strict';
 
   // ===================== Constantes =====================
-  const PROTOCOL_VERSION = 3;
+  const PROTOCOL_VERSION = 5;
   const HANDS_PER_ROUND = 5;    // mãos iniciais de cada rodada
-  const POINTS_TO_WIN_ROUND = 3; // pontos necessários para ganhar a rodada
-  const ROUNDS_PER_SET = 5;     // rodadas iniciais de cada set
-  const ROUND_WINS_NEEDED = 3;  // rodadas vencidas para ganhar o set
-  const SETS_PER_GAME = 3;      // sets iniciais de cada jogo
-  const SET_WINS_NEEDED = 2;    // sets vencidos para ganhar o jogo
+  const HAND_WINS_NEEDED = 3;   // mãos vencidas para ganhar a rodada
+  const ROUNDS_PER_MATCH = 3;   // rodadas iniciais de cada partida
+  const ROUND_WINS_NEEDED = 2;  // rodadas vencidas para ganhar a partida
   const TURN_TIME_MS = 30000;
   const SEAT_GRACE_MS = 30000;   // tempo que a vaga fica reservada tentando reconectar o convidado
   const RECONNECT_WINDOW_MS = 45000; // convidado continua tentando voltar um pouco além da reserva
@@ -1839,12 +1846,13 @@
   let turnTimerEnabled = true;
   let audioCtx = null;
 
-  let scores = [0, 0];      // pontos por equipe na rodada atual
-  let roundWins = [0, 0];   // rodadas vencidas por equipe no set atual
-  let setWins = [0, 0];     // sets vencidos por equipe no jogo atual
+  let scores = [0, 0];      // pontos por equipe na rodada atual (simples=1, duas pontas=2, bucha=3)
+  let handWins = [0, 0];    // mãos vencidas por equipe na rodada atual (até 3)
+  let roundWins = [0, 0];   // rodadas vencidas por equipe na partida atual (até 2)
+  let matchWins = [0, 0];   // contador contínuo de partidas ganhas por equipe
   let handNumber = 1;       // mão atual dentro da rodada (1..5 + extras)
-  let roundNumber = 1;      // rodada atual dentro do set (1..5 + extras)
-  let setNumber = 1;        // set atual dentro do jogo (1..3 + extras)
+  let roundNumber = 1;      // rodada atual dentro da partida (1..3 + extras)
+  let matchNumber = 1;      // número da partida atual (1, 2, 3, ...)
   let lastWinnerSeat = null;
   let matchInProgress = false; // jogo local em andamento (para retomar)
 
@@ -1865,39 +1873,35 @@
     return h <= HANDS_PER_ROUND ? `Mão ${h} de ${HANDS_PER_ROUND}` : `Mão ${h} (prorrogação)`;
   }
 
-  // Textos de rodada (5 rodadas iniciais + prorrogação, se houver empate)
+  // Textos de rodada
   function roundShortText(r = roundNumber) {
-    return r <= ROUNDS_PER_SET ? `${r}/${ROUNDS_PER_SET}` : `${r} (extra)`;
+    return `${r}`;
   }
   function roundLowerText(r = roundNumber) {
-    return r <= ROUNDS_PER_SET ? `rodada ${r} de ${ROUNDS_PER_SET}` : `rodada ${r} (prorrogação)`;
+    return `rodada ${r}`;
   }
   function roundOfText(r = roundNumber) {
-    return r <= ROUNDS_PER_SET ? `Rodada ${r} de ${ROUNDS_PER_SET}` : `Rodada ${r} (prorrogação)`;
+    return `Rodada ${r}`;
   }
-  function roundHudText(r = roundNumber, s = setNumber, h = handNumber) {
-    const extra = r > ROUNDS_PER_SET || s > SETS_PER_GAME || h > HANDS_PER_ROUND;
-    if (extra) {
-      return `Set ${setNumber}${s > SETS_PER_GAME ? ' (extra)' : ''} · Rod. ${roundNumber}${r > ROUNDS_PER_SET ? ' (extra)' : ''} · Mão ${handNumber}${h > HANDS_PER_ROUND ? ' (extra)' : ''}`;
-    }
-    return `Set ${setNumber}/${SETS_PER_GAME} · Rodada ${roundNumber}/${ROUNDS_PER_SET} · Mão ${handNumber}/${HANDS_PER_ROUND}`;
+  function roundHudText(r = roundNumber, m = matchNumber, h = handNumber) {
+    return `Rodada ${r}`;
+  }
+  function handScoreLabelText(h = handNumber) {
+    return h <= HANDS_PER_ROUND ? `Mão ${h}/${HANDS_PER_ROUND}:` : `Mão ${h} (extra):`;
   }
   function roundScoreLabelText(r = roundNumber) {
-    return r <= ROUNDS_PER_SET ? `Rodada ${r}` : `Rodada ${r} (extra)`;
+    return r <= ROUNDS_PER_MATCH ? `Rodada ${r}/${ROUNDS_PER_MATCH}:` : `Rodada ${r} (extra):`;
   }
 
-  // Textos de set (3 sets iniciais + prorrogação, se houver empate)
-  function setShortText(n = setNumber) {
-    return n <= SETS_PER_GAME ? `${n}/${SETS_PER_GAME}` : `${n} (extra)`;
+  // Textos de partida (contador contínuo)
+  function matchLowerText(n = matchNumber) {
+    return `partida ${n}`;
   }
-  function setLowerText(n = setNumber) {
-    return n <= SETS_PER_GAME ? `set ${n} de ${SETS_PER_GAME}` : `set ${n} (prorrogação)`;
+  function matchOfText(n = matchNumber) {
+    return `Partida ${n}`;
   }
-  function setOfText(n = setNumber) {
-    return n <= SETS_PER_GAME ? `Set ${n} de ${SETS_PER_GAME}` : `Set ${n} (prorrogação)`;
-  }
-  function setScoreLabelText(n = setNumber) {
-    return n <= SETS_PER_GAME ? `Set ${n}` : `Set ${n} (extra)`;
+  function matchScoreLabelText(n = matchNumber) {
+    return `Partida ${n}`;
   }
 
   // Estado da rodada
@@ -2591,11 +2595,12 @@
     if (!preserveScores) {
       const tc = teamCountForMode(mode);
       scores = new Array(tc).fill(0);
+      handWins = new Array(tc).fill(0);
       roundWins = new Array(tc).fill(0);
-      setWins = new Array(tc).fill(0);
+      matchWins = new Array(tc).fill(0);
       handNumber = 1;
       roundNumber = 1;
-      setNumber = 1;
+      matchNumber = 1;
     }
     updateCpuBtnLabel();
   }
@@ -2632,7 +2637,7 @@
     showToast(seatIdx === mySeat ? ownMsg : `${name} comprou do monte`, seatIdx === mySeat ? 1700 : 1300);
   }
 
-  // ===================== Jogo / set / rodada / mão =====================
+  // ===================== Partida / rodada / mão =====================
   function openDrawModal() {
     clearTimeout(cpuTimer);
     clearTurnTimer();
@@ -2792,15 +2797,16 @@
     lastWinnerSeat = null;
   }
 
-  // Salva o progresso local apontando para a próxima mão/rodada/set
-  function saveLocalProgress(pHand, pRound, pSet, pScores, pRoundWins) {
+  // Salva o progresso local apontando para a próxima mão/rodada/partida
+  function saveLocalProgress(pHand, pRound, pMatch, pScores, pHandWins, pRoundWins) {
     if (onlineRole !== null) return;
     store.progress = {
       mode,
       scores: pScores.slice(),
+      handWins: pHandWins.slice(),
       roundWins: pRoundWins.slice(),
-      setWins: setWins.slice(),
-      setNumber: pSet,
+      matchWins: matchWins.slice(),
+      matchNumber: pMatch,
       roundNumber: pRound,
       handNumber: pHand,
       lastWinnerSeat
@@ -2809,14 +2815,14 @@
     persist();
   }
 
-  // Começa um novo jogo (zera pontos, rodadas e sets; volta para o set 1)
+  // Começa um novo jogo (zera pontos, mãos, rodadas e partidas ganhas; volta para a partida 1)
   function startNewGame() {
     if (onlineRole === 'guest') {
       showToast('Apenas o anfitrião pode iniciar um novo jogo.');
       return;
     }
     clearTableForNewStart();
-    setNumber = 1;
+    matchNumber = 1;
     if (onlineRole !== 'host') {
       setupPlayers(false, false);
       store.progress = null;
@@ -2824,8 +2830,9 @@
     } else {
       const tc = teamCountForMode(mode);
       scores = new Array(tc).fill(0);
+      handWins = new Array(tc).fill(0);
       roundWins = new Array(tc).fill(0);
-      setWins = new Array(tc).fill(0);
+      matchWins = new Array(tc).fill(0);
       onlineGameStarted = true;
       setOnlineBadge();
     }
@@ -2840,45 +2847,47 @@
     if (onlineRole === 'guest') return;
     handNumber++;
     matchInProgress = true;
-    saveLocalProgress(handNumber, roundNumber, setNumber, scores, roundWins);
+    saveLocalProgress(handNumber, roundNumber, matchNumber, scores, handWins, roundWins);
     startRound();
   }
 
-  // Começa a próxima rodada do set atual (zera os pontos e mantém as rodadas ganhas e quem venceu a última mão)
+  // Começa a próxima rodada da partida atual (zera pontos e mãos ganhas; mantém rodadas ganhas e quem venceu a última mão)
   function startNewRound() {
     if (onlineRole === 'guest') return;
     const tc = teamCountForMode(mode);
     roundNumber++;
     handNumber = 1;
     scores = new Array(tc).fill(0);
+    handWins = new Array(tc).fill(0);
     if (onlineRole === 'host') {
       onlineGameStarted = true;
       setOnlineBadge();
     }
     matchInProgress = true;
-    saveLocalProgress(handNumber, roundNumber, setNumber, scores, roundWins);
+    saveLocalProgress(handNumber, roundNumber, matchNumber, scores, handWins, roundWins);
     startRound();
   }
 
-  // Começa o próximo set do jogo atual (mantém os sets ganhos e quem venceu a última mão; sem novo sorteio)
-  function startNewSet() {
+  // Começa a próxima partida (mantém o contador de partidas ganhas e quem venceu a última mão; sem novo sorteio)
+  function startNewMatch() {
     if (onlineRole === 'guest') {
-      showToast('Apenas o anfitrião pode iniciar o próximo set.');
+      showToast('Apenas o anfitrião pode iniciar a próxima partida.');
       return;
     }
     const tc = teamCountForMode(mode);
-    setNumber++;
+    matchNumber++;
     roundNumber = 1;
     handNumber = 1;
     scores = new Array(tc).fill(0);
+    handWins = new Array(tc).fill(0);
     roundWins = new Array(tc).fill(0);
-    if (!Array.isArray(setWins) || setWins.length !== tc) setWins = new Array(tc).fill(0);
+    if (!Array.isArray(matchWins) || matchWins.length !== tc) matchWins = new Array(tc).fill(0);
     if (onlineRole === 'host') {
       onlineGameStarted = true;
       setOnlineBadge();
     }
     matchInProgress = true;
-    saveLocalProgress(handNumber, roundNumber, setNumber, scores, roundWins);
+    saveLocalProgress(handNumber, roundNumber, matchNumber, scores, handWins, roundWins);
     startRound();
   }
 
@@ -2903,7 +2912,7 @@
     roundModalOpen = false;
     handNumber = 1;
     roundNumber = 1;
-    setNumber = 1;
+    matchNumber = 1;
     lastWinnerSeat = null;
     matchInProgress = false;
     setupPlayers(false, false);
@@ -3035,7 +3044,7 @@
     const rightEndVal = wasEmpty ? null : board[board.length - 1].rightVal;
     const fitsLeftEnd = !wasEmpty && (tile.a === leftEndVal || tile.b === leftEndVal);
     const fitsRightEnd = !wasEmpty && (tile.a === rightEndVal || tile.b === rightEndVal);
-    const hitsBothEnds = fitsLeftEnd && fitsRightEnd;
+    const hitsBothEnds = !wasEmpty && leftEndVal !== rightEndVal && fitsLeftEnd && fitsRightEnd;
     if (wasEmpty) {
       if (side !== 'left' && side !== 'right') side = 'right';
       board.push({ tile, leftVal: tile.a, rightVal: tile.b, isDouble: tile.a === tile.b });
@@ -3067,7 +3076,7 @@
     playClack(tile.a === tile.b);
 
     if (p.hand.length === 0) {
-      lastWinningTile = { seat: seatIdx, a: tile.a, b: tile.b, doubleEnd: hitsBothEnds };
+      lastWinningTile = { seat: seatIdx, a: tile.a, b: tile.b, doubleEnd: hitsBothEnds, isDouble: tile.a === tile.b };
       endRound('batida', seatIdx);
       return true;
     }
@@ -3258,6 +3267,9 @@
         cpuTimer = setTimeout(() => {
           if (roundActive && currentSeat === seatIdx) runCpuTurn(seatIdx);
         }, 560);
+      } else {
+        // Se drawTile falhou mas havia monte (raro), passa a vez para não travar
+        passTurn(seatIdx);
       }
       return;
     }
@@ -3280,8 +3292,14 @@
     turnAutoBusy = false;
 
     const numTeams = teamCountForMode(mode);
+    if (!Array.isArray(handWins) || handWins.length !== numTeams) {
+      handWins = new Array(numTeams).fill(0);
+    }
     if (!Array.isArray(roundWins) || roundWins.length !== numTeams) {
       roundWins = new Array(numTeams).fill(0);
+    }
+    if (!Array.isArray(matchWins) || matchWins.length !== numTeams) {
+      matchWins = new Array(numTeams).fill(0);
     }
     const teamSums = buildTeamSums();
     const perPlayer = players.map(p => ({
@@ -3292,12 +3310,13 @@
     let winningTeam = null;
     let gained = 0;
     let minSum = null;
+    const isBucha = reason === 'batida' && Boolean(lastWinningTile && (lastWinningTile.isDouble || lastWinningTile.a === lastWinningTile.b));
     const doubleEnd = reason === 'batida' && Boolean(lastWinningTile && lastWinningTile.doubleEnd);
 
     if (reason === 'batida') {
       winningTeam = players[winnerSeat].team;
-      // Bater nas duas pontas (a peça final encaixa nas duas pontas da mesa) vale 2 pontos
-      gained = doubleEnd ? 2 : 1;
+      // Batida: bucha (peça dupla) = 3 pontos; duas pontas = 2 pontos; simples = 1 ponto
+      gained = isBucha ? 3 : (doubleEnd ? 2 : 1);
       lastWinnerSeat = winnerSeat;
     } else {
       minSum = Math.min(...teamSums);
@@ -3319,68 +3338,69 @@
 
     if (winningTeam !== null) {
       scores[winningTeam] = (scores[winningTeam] || 0) + gained;
+      handWins[winningTeam] = (handWins[winningTeam] || 0) + 1;
     }
 
     // Regras:
-    // - Mão: cada mão (bate ou tranca) vale +1 ponto (+2 ao bater nas duas pontas).
-    // - Rodada: até 5 mãos; quem fizer 3 pontos ganha a rodada. Se após as 5 mãos
-    //   ninguém tiver 3 pontos (ex.: 2×2 com uma mão trancada empatada), entram
-    //   mãos extras, uma a uma, até alguém chegar a 3.
-    // - Set: até 5 rodadas; quem vencer 3 rodadas ganha o set. Se após as 5 rodadas
-    //   ninguém tiver 3 vitórias (ex.: 2×2 com uma rodada empatada), entram rodadas
-    //   extras, uma a uma, até alguém chegar a 3.
-    // - Jogo: até 3 sets; quem vencer 2 sets ganha o jogo. Se após os 3 sets ninguém
-    //   tiver 2 vitórias (empate na liderança), entram sets extras, um a um, até
-    //   alguém chegar a 2.
-    // O ganhador da rodada soma +1 rodada no set; o ganhador do set soma +1 set no jogo.
-    const maxPts = Math.max(...scores);
-    const rodadaOver = maxPts >= POINTS_TO_WIN_ROUND;
-    const rodadaChamps = rodadaOver ? [scores.indexOf(maxPts)] : [];
+    // - Mão: batida simples = +1 ponto; encaixe nas duas pontas = +2 pontos;
+    //   batida com peça dupla (bucha) = +3 pontos; trancado = +1 para menor soma
+    //   (empate não pontua).
+    // - Rodada: 5 mãos; vence quem ganhar 3 mãos. Se houver empate (após 5 mãos
+    //   ninguém tiver 3 vitórias), entram mãos extras, uma a uma, até alguém chegar a 3.
+    // - Partida: 3 rodadas; vence quem ganhar 2 rodadas. Se houver empate na liderança
+    //   (após 3 rodadas ninguém tiver 2 vitórias), entram rodadas extras, uma a uma, até alguém chegar a 2.
+    // - Contador contínuo de partidas ganhas (matchWins).
+    const maxHandWins = Math.max(...handWins);
+    const rodadaOver = maxHandWins >= HAND_WINS_NEEDED;
+    const rodadaChamps = rodadaOver ? [handWins.indexOf(maxHandWins)] : [];
     if (rodadaOver && rodadaChamps.length === 1) {
       roundWins[rodadaChamps[0]] = (roundWins[rodadaChamps[0]] || 0) + 1;
     }
     const maxRoundWins = Math.max(...roundWins);
-    const setOver = rodadaOver && maxRoundWins >= ROUND_WINS_NEEDED;
-    const setChamps = setOver ? [roundWins.indexOf(maxRoundWins)] : [];
-    if (!Array.isArray(setWins) || setWins.length !== numTeams) {
-      setWins = new Array(numTeams).fill(0);
+    const partidaOver = rodadaOver && maxRoundWins >= ROUND_WINS_NEEDED;
+    const partidaChamps = partidaOver ? [roundWins.indexOf(maxRoundWins)] : [];
+    if (partidaOver && partidaChamps.length === 1) {
+      matchWins[partidaChamps[0]] = (matchWins[partidaChamps[0]] || 0) + 1;
     }
-    if (setOver && setChamps.length === 1) {
-      setWins[setChamps[0]] = (setWins[setChamps[0]] || 0) + 1;
-    }
-    const maxSetWins = Math.max(...setWins);
-    const jogoOver = setOver && maxSetWins >= SET_WINS_NEEDED;
-    const jogoChamps = jogoOver ? [setWins.indexOf(maxSetWins)] : [];
-    const champs = jogoOver ? jogoChamps : (setOver ? setChamps : rodadaChamps);
+    const champs = partidaOver ? partidaChamps : rodadaChamps;
     const restartSeat = (lastWinnerSeat !== null && lastWinnerSeat >= 0 && lastWinnerSeat < players.length) ? lastWinnerSeat : 0;
     const restartName = players[restartSeat] ? players[restartSeat].name : 'Você';
 
     const teamLines = [];
+    const handWinLines = [];
     const roundWinLines = [];
-    const setWinLines = [];
+    const matchWinLines = [];
     for (let t = 0; t < numTeams; t++) {
       teamLines.push({ team: t, name: getTeamDisplay(t), handSum: teamSums[t] || 0, score: scores[t] || 0 });
+      handWinLines.push({ team: t, name: getTeamDisplay(t), hands: handWins[t] || 0 });
       roundWinLines.push({ team: t, name: getTeamDisplay(t), rounds: roundWins[t] || 0 });
-      setWinLines.push({ team: t, name: getTeamDisplay(t), sets: setWins[t] || 0 });
+      matchWinLines.push({ team: t, name: getTeamDisplay(t), matches: matchWins[t] || 0 });
     }
     const sumsText = teamLines.map(l => `${l.name}: ${l.handSum}`).join(' · ');
     const pointsText = teamLines.map(l => `${l.name}: ${l.score}`).join(' · ');
+    const handWinsText = handWinLines.map(l => `${l.name}: ${l.hands}`).join(' · ');
     const roundWinsText = roundWinLines.map(l => `${l.name}: ${l.rounds}`).join(' · ');
-    const setWinsText = setWinLines.map(l => `${l.name}: ${l.sets}`).join(' · ');
-    const endedText = jogoOver ? ' e o jogo terminou' : (setOver ? ' e o set terminou' : (rodadaOver ? ' e a rodada terminou' : ''));
+    const matchWinsText = matchWinLines.map(l => `${l.name}: ${l.matches}`).join(' · ');
+    const endedText = partidaOver ? ' e a partida terminou' : (rodadaOver ? ' e a rodada terminou' : '');
 
     let bannerTitle = '';
     let bannerDesc = '';
     const gainedText = `+${gained} ponto${gained === 1 ? '' : 's'}`;
+    const batidaReason = isBucha
+      ? ' (bateu de bucha)'
+      : (doubleEnd ? ' (bateu nas duas pontas)' : '');
     if (reason === 'batida') {
       const w = players[winnerSeat];
       const wt = lastWinningTile;
       bannerTitle = `${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!`;
-      bannerDesc = `A última peça jogada está destacada na mesa. ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${doubleEnd ? ' (bateu nas duas pontas)' : ''}${endedText}.`;
-      addHistory(`${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!${doubleEnd ? ' Bateu nas duas pontas: +2 pontos.' : ''}`, 'round');
+      bannerDesc = `A última peça jogada está destacada na mesa. ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${batidaReason}${endedText}.`;
+      const histNote = isBucha
+        ? ' Bateu de bucha (peça dupla): +3 pontos.'
+        : (doubleEnd ? ' Bateu nas duas pontas: +2 pontos.' : ' +1 ponto.');
+      addHistory(`${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!${histNote}`, 'round');
     } else if (winningTeam !== null) {
       bannerTitle = 'Jogo trancado!';
-      bannerDesc = `Ninguém tinha peça que encaixasse. Contagem em mãos — ${sumsText}. Menor soma: ${getTeamDisplay(winningTeam)} (+${gained} ponto${rodadaOver ? '; fim da rodada' : ''}).`;
+      bannerDesc = `Ninguém tinha peça que encaixasse. Contagem em mãos — ${sumsText}. Menor soma: ${getTeamDisplay(winningTeam)} (+${gained} ponto${partidaOver ? '; fim da partida' : (rodadaOver ? '; fim da rodada' : '')}).`;
       addHistory(`Jogo trancado — menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts). +1 ponto.`, 'round');
     } else {
       bannerTitle = 'Jogo trancado — empate!';
@@ -3389,28 +3409,22 @@
     }
 
     const handLabel = handNumber > HANDS_PER_ROUND ? `Mão ${handNumber} (prorrogação)` : `Mão ${handNumber}`;
-    const roundLabel = roundNumber > ROUNDS_PER_SET ? `Rodada ${roundNumber} (prorrogação)` : `Rodada ${roundNumber}`;
+    const roundLabel = roundNumber > ROUNDS_PER_MATCH ? `Rodada ${roundNumber} (prorrogação)` : `Rodada ${roundNumber}`;
 
     let finalTitle = '';
     let finalDesc = '';
-    if (jogoOver) {
-      finalTitle = `${getTeamDisplay(jogoChamps[0])} venceu o jogo!`;
-      const extraSetNote = setNumber > SETS_PER_GAME ? ` A decisão veio no ${setNumber}º set (prorrogação).` : '';
-      const extraRoundNote = roundNumber > ROUNDS_PER_SET ? ` A última rodada foi decidida na ${roundNumber}ª rodada do set (prorrogação).` : '';
+    if (partidaOver) {
+      finalTitle = `${getTeamDisplay(partidaChamps[0])} venceu a partida!`;
+      const extraRoundNote = roundNumber > ROUNDS_PER_MATCH ? ` A partida foi decidida na ${roundNumber}ª rodada (prorrogação).` : '';
       const extraHandNote = handNumber > HANDS_PER_ROUND ? ` A rodada final foi decidida na ${handNumber}ª mão (prorrogação).` : '';
-      finalDesc = `Placar do jogo (sets): ${setWinsText}.${extraSetNote}${extraRoundNote}${extraHandNote} A última rodada terminou em ${roundWinsText} (rodadas).`;
-    } else if (setOver) {
-      finalTitle = `${getTeamDisplay(setChamps[0])} venceu o set!`;
-      const extraRoundNote = roundNumber > ROUNDS_PER_SET ? ` O set foi decidido na ${roundNumber}ª rodada (prorrogação).` : '';
-      const extraHandNote = handNumber > HANDS_PER_ROUND ? ` A rodada final foi decidida na ${handNumber}ª mão (prorrogação).` : '';
-      finalDesc = `Placar do set (rodadas): ${roundWinsText} — após ${roundNumber} rodada${roundNumber === 1 ? '' : 's'}.${extraRoundNote}${extraHandNote} Placar do jogo (sets): ${setWinsText}.`;
+      finalDesc = `Placar da partida (rodadas): ${roundWinsText} — após ${roundNumber} rodada${roundNumber === 1 ? '' : 's'}.${extraRoundNote}${extraHandNote} Partidas ganhas: ${matchWinsText}.`;
     } else if (rodadaOver) {
       finalTitle = `${getTeamDisplay(rodadaChamps[0])} venceu a rodada!`;
       const extraHandNote = handNumber > HANDS_PER_ROUND ? ` A rodada foi decidida na ${handNumber}ª mão (prorrogação).` : '';
-      finalDesc = `Placar da rodada (pontos): ${pointsText} — após ${handNumber} mão${handNumber === 1 ? '' : 's'}.${extraHandNote} Placar do set (rodadas): ${roundWinsText}.`;
+      finalDesc = `Mãos ganhas na rodada: ${handWinsText} — após ${handNumber} mão${handNumber === 1 ? '' : 's'} (pontos: ${pointsText}).${extraHandNote} Placar da partida (rodadas): ${roundWinsText}.`;
     } else if (reason === 'batida') {
       finalTitle = `${players[winnerSeat].name} bateu!`;
-      finalDesc = `${roundLabel} · ${handLabel}: ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${doubleEnd ? ' (bateu nas duas pontas)' : ''}. ${restartName} recomeça a próxima mão.`;
+      finalDesc = `${roundLabel} · ${handLabel}: ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${batidaReason}. ${restartName} recomeça a próxima mão.`;
     } else if (winningTeam !== null) {
       finalTitle = 'Jogo trancado!';
       finalDesc = `${roundLabel} · ${handLabel}: ninguém tinha peça que encaixasse. Menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts) ganhou ${gainedText}. ${restartName} recomeça a próxima mão.`;
@@ -3420,49 +3434,46 @@
     }
 
     roundResult = {
-      reason, winningTeam, gained, doubleEnd,
-      rodadaOver, setOver, jogoOver, champs,
-      rodadaChamps, setChamps, jogoChamps,
-      scores: scores.slice(), roundWins: roundWins.slice(), setWins: setWins.slice(),
-      teamSums, teamLines, roundWinLines, setWinLines, perPlayer,
+      reason, winningTeam, gained, doubleEnd, isBucha,
+      rodadaOver, partidaOver, champs,
+      rodadaChamps, partidaChamps,
+      scores: scores.slice(), handWins: handWins.slice(), roundWins: roundWins.slice(), matchWins: matchWins.slice(),
+      teamSums, teamLines, handWinLines, roundWinLines, matchWinLines, perPlayer,
       restartSeat, restartName,
       winningTile: lastWinningTile ? { ...lastWinningTile } : null,
       bannerTitle, bannerDesc, finalTitle, finalDesc,
-      handNumber, roundNumber, setNumber
+      handNumber, roundNumber, matchNumber
     };
 
-    // Progresso local: permite retomar a próxima mão/rodada/set após recarregar
+    // Progresso local: permite retomar a próxima mão/rodada/partida após recarregar
     if (onlineRole === null) {
-      if (jogoOver) {
-        store.progress = null;
-        matchInProgress = false;
-        persist();
-      } else {
-        const tc = teamCountForMode(mode);
-        let pHand = handNumber + 1;
-        let pRound = roundNumber;
-        let pSet = setNumber;
-        let pScores = scores.slice();
-        let pRoundWins = roundWins.slice();
-        if (rodadaOver) {
-          pHand = 1;
-          pRound = roundNumber + 1;
-          pScores = new Array(tc).fill(0);
-        }
-        if (setOver) {
-          pSet = setNumber + 1;
-          pRound = 1;
-          pHand = 1;
-          pScores = new Array(tc).fill(0);
-          pRoundWins = new Array(tc).fill(0);
-        }
-        store.progress = {
-          mode, scores: pScores, roundWins: pRoundWins, setWins: setWins.slice(),
-          setNumber: pSet, roundNumber: pRound, handNumber: pHand, lastWinnerSeat
-        };
-        matchInProgress = true;
-        persist();
+      const tc = teamCountForMode(mode);
+      let pHand = handNumber + 1;
+      let pRound = roundNumber;
+      let pMatch = matchNumber;
+      let pScores = scores.slice();
+      let pHandWins = handWins.slice();
+      let pRoundWins = roundWins.slice();
+      if (rodadaOver) {
+        pHand = 1;
+        pRound = roundNumber + 1;
+        pScores = new Array(tc).fill(0);
+        pHandWins = new Array(tc).fill(0);
       }
+      if (partidaOver) {
+        pMatch = matchNumber + 1;
+        pRound = 1;
+        pHand = 1;
+        pScores = new Array(tc).fill(0);
+        pHandWins = new Array(tc).fill(0);
+        pRoundWins = new Array(tc).fill(0);
+      }
+      store.progress = {
+        mode, scores: pScores, handWins: pHandWins, roundWins: pRoundWins, matchWins: matchWins.slice(),
+        matchNumber: pMatch, roundNumber: pRound, handNumber: pHand, lastWinnerSeat
+      };
+      matchInProgress = true;
+      persist();
     }
 
     playRoundEndSound(winningTeam);
@@ -3548,10 +3559,16 @@
       if (!r.rodadaOver) {
         const scoreChips = document.createElement('div');
         scoreChips.className = 'summary-totals';
-        r.teamLines.forEach(l => {
+        (r.handWinLines || []).forEach(l => {
           const chip = document.createElement('span');
           chip.className = 'summary-total-chip' + (r.winningTeam === l.team ? ' winner' : '');
-          chip.textContent = `${l.name}: ${l.score} pt${l.score === 1 ? '' : 's'} na rodada`;
+          chip.textContent = `${l.name}: ${l.hands} mão${l.hands === 1 ? '' : 's'} na rodada`;
+          scoreChips.appendChild(chip);
+        });
+        r.teamLines.forEach(l => {
+          const chip = document.createElement('span');
+          chip.className = 'summary-total-chip';
+          chip.textContent = `${l.name}: ${l.score} pt${l.score === 1 ? '' : 's'}`;
           scoreChips.appendChild(chip);
         });
         modalSummary.appendChild(scoreChips);
@@ -3564,12 +3581,13 @@
           chip.textContent = text;
           tallyChips.appendChild(chip);
         };
-        if (r.setOver) {
-          (r.roundWinLines || []).forEach(l => mk(`${l.name}: ${l.rounds} rodada${l.rounds === 1 ? '' : 's'} no set`, r.setChamps && r.setChamps[0] === l.team ? 'winner' : ''));
-          (r.setWinLines || []).forEach(l => mk(`${l.name}: ${l.sets} set${l.sets === 1 ? '' : 's'} no jogo`, r.jogoChamps && r.jogoChamps[0] === l.team ? 'winner' : ''));
+        if (r.partidaOver) {
+          (r.roundWinLines || []).forEach(l => mk(`${l.name}: ${l.rounds} rodada${l.rounds === 1 ? '' : 's'} na partida`, r.partidaChamps && r.partidaChamps[0] === l.team ? 'winner' : ''));
+          (r.matchWinLines || []).forEach(l => mk(`${l.name}: ${l.matches} partida${l.matches === 1 ? '' : 's'} ganha${l.matches === 1 ? '' : 's'}`, r.partidaChamps && r.partidaChamps[0] === l.team ? 'winner' : ''));
         } else {
-          (r.roundWinLines || []).forEach(l => mk(`${l.name}: ${l.rounds} rodada${l.rounds === 1 ? '' : 's'} no set`, r.rodadaChamps && r.rodadaChamps[0] === l.team ? 'winner' : ''));
-          (r.setWinLines || []).forEach(l => mk(`${l.name}: ${l.sets} set${l.sets === 1 ? '' : 's'} no jogo`, ''));
+          (r.handWinLines || []).forEach(l => mk(`${l.name}: ${l.hands} mão${l.hands === 1 ? '' : 's'} na rodada`, r.rodadaChamps && r.rodadaChamps[0] === l.team ? 'winner' : ''));
+          (r.roundWinLines || []).forEach(l => mk(`${l.name}: ${l.rounds} rodada${l.rounds === 1 ? '' : 's'} na partida`, ''));
+          (r.matchWinLines || []).forEach(l => mk(`${l.name}: ${l.matches} partida${l.matches === 1 ? '' : 's'}`, ''));
         }
         modalSummary.appendChild(tallyChips);
       }
@@ -3577,14 +3595,12 @@
       roundModal.classList.add('open');
       const isGuest = onlineRole === 'guest';
       modalNextBtn.style.display = 'inline-flex';
-      modalNewMatchBtn.style.display = (!isGuest && !r.jogoOver) ? 'inline-flex' : 'none';
+      modalNewMatchBtn.style.display = (!isGuest) ? 'inline-flex' : 'none';
       if (isGuest) {
-        // Convidado só visualiza o resultado; o anfitrião controla a próxima mão/rodada/set
+        // Convidado só visualiza o resultado; o anfitrião controla a próxima mão/rodada/partida
         modalNextBtn.textContent = 'Fechar';
-      } else if (r.jogoOver) {
-        modalNextBtn.textContent = 'Jogar novamente';
-      } else if (r.setOver) {
-        modalNextBtn.textContent = 'Próximo set';
+      } else if (r.partidaOver) {
+        modalNextBtn.textContent = 'Próxima partida';
       } else if (r.rodadaOver) {
         modalNextBtn.textContent = 'Próxima rodada';
       } else {
@@ -3602,16 +3618,23 @@
     if (mode === '3j' || mode === '4j') {
       scoreboardEl.classList.add('multi');
       scoreboardEl.innerHTML = '';
-      players.forEach(p => {
+      players.forEach((p, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'score-sep';
+          sep.textContent = ',';
+          sep.style.margin = '0 1px 0 -4px';
+          scoreboardEl.appendChild(sep);
+        }
         const div = document.createElement('div');
         div.className = 'score-team' + (roundActive && activeTeam === p.team ? ' active' : '');
         const lbl = document.createElement('span');
         lbl.className = 'score-label';
-        lbl.textContent = p.id === mySeat ? 'VC' : p.short;
-        lbl.title = p.name;
+        lbl.textContent = p.id === mySeat ? 'Você' : p.name;
+        lbl.title = `${p.name} (${scores[p.team] || 0} pts)`;
         const val = document.createElement('span');
         val.className = 'score-val';
-        val.textContent = scores[p.team] || 0;
+        val.textContent = handWins[p.team] || 0;
         div.appendChild(lbl);
         div.appendChild(val);
         scoreboardEl.appendChild(div);
@@ -3646,8 +3669,8 @@
     const v1 = document.getElementById('val-team-1');
 
     const oppTeam = 1 - myTeam;
-    v0.textContent = scores[myTeam] || 0;
-    v1.textContent = scores[oppTeam] || 0;
+    v0.textContent = handWins[myTeam] || 0;
+    v1.textContent = handWins[oppTeam] || 0;
     if (mode === '2j' || mode === '1v1') {
       const opp = players.find(p => p.team === oppTeam);
       l0.textContent = 'Você';
@@ -3658,13 +3681,19 @@
     }
     t0.classList.toggle('active', roundActive && activeTeam === myTeam);
     t1.classList.toggle('active', roundActive && activeTeam === oppTeam);
+    const scoreRowEl = scoreboardEl.parentElement;
+    if (scoreRowEl) {
+      scoreRowEl.title = `Mãos ganhas na rodada (até 3) · Pontos: ${l0.textContent} ${scores[myTeam] || 0} × ${scores[oppTeam] || 0} ${l1.textContent}`;
+    }
     renderScoreTally();
   }
 
-  // Placar do cabeçalho: rodada atual em pontos, set atual em rodadas ganhas
-  // e jogo em sets ganhos. Ex.: "Rodada 2: Você 2 × 1 Bot" · "Set 1: Você 1 × 0 Bot" · "Jogo: Você 1 × 0 Bot".
+  // Placar do cabeçalho em 3 linhas:
+  // 1) Mão X/5: mãos ganhas na rodada atual (até 3)
+  // 2) Rodada X/3: rodadas ganhas na partida atual (até 2)
+  // 3) Partida: contador contínuo de partidas ganhas
   function renderScoreTally() {
-    if (scoreRoundLabelEl) scoreRoundLabelEl.textContent = roundScoreLabelText();
+    if (scoreRoundLabelEl) scoreRoundLabelEl.textContent = handScoreLabelText();
     if (!scoreTallyEl) return;
     scoreTallyEl.innerHTML = '';
     const tc = teamCountForMode(mode);
@@ -3683,7 +3712,10 @@
       }
       return isMine ? 'Nós' : 'Eles';
     };
-    const unitOf = (kind) => kind === 'rounds' ? 'rodadas ganhas no set' : 'sets ganhos no jogo';
+    const unitOf = (kind) => {
+      if (kind === 'rounds') return 'rodadas ganhas na partida';
+      return 'partidas ganhas';
+    };
     const makeChip = (label, arr, kind) => {
       const chip = document.createElement('span');
       chip.className = 'tally-chip';
@@ -3714,29 +3746,30 @@
         chip.appendChild(sep);
         chip.appendChild(bOpp);
         chip.appendChild(whoOpp);
-        chip.title = `${label}: ${sideName(myTeam)} ${vMe} × ${vOpp} ${sideName(oppTeam)} (${unitOf(kind)})`;
+        chip.title = `${label} ${sideName(myTeam)} ${vMe} × ${vOpp} ${sideName(oppTeam)} (${unitOf(kind)})`;
       } else {
         players.forEach((p, i) => {
           if (i > 0) {
-            const dot = document.createElement('span');
-            dot.className = 'tally-sep';
-            dot.textContent = '·';
-            chip.appendChild(dot);
+            const comma = document.createElement('span');
+            comma.className = 'tally-sep';
+            comma.textContent = ',';
+            comma.style.margin = '0 2px 0 -3px';
+            chip.appendChild(comma);
           }
           const who = document.createElement('span');
           who.className = 'tally-who';
-          who.textContent = `${p.id === mySeat ? 'VC' : p.short} `;
+          who.textContent = `${p.id === mySeat ? 'Você' : p.name} `;
           const val = document.createElement('b');
           val.textContent = valOf(arr, p.team);
           chip.appendChild(who);
           chip.appendChild(val);
         });
-        chip.title = `${label}: ` + players.map(p => `${p.name} ${valOf(arr, p.team)}`).join(' · ') + ` (${unitOf(kind)})`;
+        chip.title = `${label} ` + players.map(p => `${p.id === mySeat ? 'Você' : p.name} ${valOf(arr, p.team)}`).join(', ') + ` (${unitOf(kind)})`;
       }
       return chip;
     };
-    scoreTallyEl.appendChild(makeChip(setScoreLabelText(), roundWins, 'rounds'));
-    scoreTallyEl.appendChild(makeChip('Jogo', setWins, 'sets'));
+    scoreTallyEl.appendChild(makeChip(roundScoreLabelText(), roundWins, 'rounds'));
+    scoreTallyEl.appendChild(makeChip('Partida:', matchWins, 'matches'));
   }
 
   function renderOpponents() {
@@ -3811,7 +3844,7 @@
     if (!roundActive) {
       if (board.length === 0) {
         if (roundResult) return { dot: '', text: roundModalOpen ? 'Mão encerrada' : 'Veja o resultado da mão' };
-        if (matchInProgress) return { dot: '', text: `Pronto para continuar — ${setLowerText()}, ${roundLowerText()}, ${handLowerText()}` };
+        if (matchInProgress) return { dot: '', text: `Pronto para continuar — ${matchLowerText()}, ${roundLowerText()}, ${handLowerText()}` };
         return { dot: '', text: 'Pronto para começar' };
       }
       return { dot: '', text: 'Mão encerrada' };
@@ -4016,7 +4049,9 @@
         dockActions.appendChild(passBtn);
       }
     }
-    
+    if (roundActive || moveHistory.length > 0) {
+      dockActions.appendChild(makeMiniBtn('Histórico', openHistory, 'Ver histórico da mão atual'));
+    }
 
     // Peças da mão: sempre organizadas por número e todas na vertical (buchas inclusive),
     // com as peças invertidas em 180° quando necessário para alinhar os números em comum
@@ -4070,12 +4105,12 @@
         btnHomeStart.style.display = 'none';
         homeExtra.style.display = 'none';
       } else if (matchInProgress && onlineRole === null) {
-        emptyMsgSub.textContent = `Jogo em andamento — ${setLowerText()}, ${roundLowerText()}, ${handLowerText()}. Toque para continuar de onde parou.`;
+        emptyMsgSub.textContent = `Jogo em andamento — ${matchLowerText()}, ${roundLowerText()}, ${handLowerText()}. Toque para continuar de onde parou.`;
         btnHomeStart.textContent = `Continuar jogo (${roundLowerText()}, ${handLowerText()})`;
         btnHomeStart.style.display = 'inline-flex';
         homeExtra.style.display = 'flex';
       } else {
-        emptyMsgSub.textContent = `Jogo em ${SETS_PER_GAME} sets: cada set tem até ${ROUNDS_PER_SET} rodadas e cada rodada tem até ${HANDS_PER_ROUND} mãos. Quem fizer ${POINTS_TO_WIN_ROUND} pontos leva a rodada, quem vencer ${ROUND_WINS_NEEDED} rodadas leva o set e quem vencer ${SET_WINS_NEEDED} sets leva o jogo. Toque em "Iniciar jogo" para sortear quem começa ou em "Convidar/Aceitar convite" para jogar online.`;
+        emptyMsgSub.textContent = `Cada rodada tem ${HANDS_PER_ROUND} mãos (vence quem ganhar ${HAND_WINS_NEEDED} mãos; batida simples = 1 pt, duas pontas = 2 pts, bucha = 3 pts). Cada partida tem ${ROUNDS_PER_MATCH} rodadas (vence quem ganhar ${ROUND_WINS_NEEDED} rodadas) com contador de partidas ganhas. Toque em "Iniciar jogo" para sortear quem começa ou em "Convidar/Aceitar convite" para jogar online.`;
         btnHomeStart.textContent = 'Iniciar jogo (Sorteio)';
         btnHomeStart.style.display = onlineRole === 'guest' ? 'none' : 'inline-flex';
         homeExtra.style.display = onlineRole === 'guest' ? 'none' : 'flex';
@@ -4090,7 +4125,7 @@
     boardEmptyMsg.style.display = 'none';
     const ends = getOpenEnds();
     openEndsChip.style.visibility = 'visible';
-    hudRound.textContent = roundHudText();
+    hudRound.textContent = `Pontas: ${ends.left} - ${ends.right}`;
     hudLeft.textContent = ends.left;
     hudRight.textContent = ends.right;
 
@@ -4470,6 +4505,7 @@
       row.className = 'lobby-seat' + (occupied ? ' filled' : '');
 
       const left = document.createElement('div');
+      left.className = 'lobby-left';
       const strong = document.createElement('strong');
       strong.textContent = p.name;
       left.appendChild(strong);
@@ -4568,7 +4604,7 @@
   function serializeFullState() {
     return deepCopy({
       mode, fillWithCpu,
-      scores, roundWins, setWins, handNumber, roundNumber, setNumber, lastWinnerSeat,
+      scores, handWins, roundWins, matchWins, handNumber, roundNumber, matchNumber, lastWinnerSeat,
       players: players.map(p => ({ id: p.id, name: p.name, short: p.short, team: p.team, isHuman: p.isHuman, hand: p.hand })),
       boneyard, board, currentSeat, consecutivePasses,
       lastPlayedTileId, lastWinningTile,
@@ -4587,12 +4623,13 @@
     scores = Array.isArray(st.scores) ? st.scores.slice() : scores;
     {
       const tc = teamCountForMode(mode);
+      handWins = validTallyArray(st.handWins, tc) || new Array(tc).fill(0);
       roundWins = validTallyArray(st.roundWins, tc) || new Array(tc).fill(0);
-      setWins = validTallyArray(st.setWins, tc) || new Array(tc).fill(0);
+      matchWins = validTallyArray(st.matchWins, tc) || new Array(tc).fill(0);
     }
     handNumber = st.handNumber || 1;
     roundNumber = st.roundNumber || 1;
-    setNumber = st.setNumber || 1;
+    matchNumber = st.matchNumber || 1;
     lastWinnerSeat = st.lastWinnerSeat;
     players = (st.players || []).map(p => ({
       id: p.id, name: p.name, short: p.short, team: p.team, isHuman: Boolean(p.isHuman),
@@ -4643,11 +4680,12 @@
         mode,
         fillWithCpu,
         scores: scores.slice(),
+        handWins: handWins.slice(),
         roundWins: roundWins.slice(),
-        setWins: setWins.slice(),
+        matchWins: matchWins.slice(),
         handNumber,
         roundNumber,
-        setNumber,
+        matchNumber,
         lastWinnerSeat,
         board,
         boneyardCount: boneyard.length,
@@ -5310,12 +5348,13 @@
     scores = Array.isArray(data.scores) ? data.scores.slice() : [0, 0];
     {
       const tc = teamCountForMode(data.mode || mode);
+      handWins = validTallyArray(data.handWins, tc) || new Array(tc).fill(0);
       roundWins = validTallyArray(data.roundWins, tc) || new Array(tc).fill(0);
-      setWins = validTallyArray(data.setWins, tc) || new Array(tc).fill(0);
+      matchWins = validTallyArray(data.matchWins, tc) || new Array(tc).fill(0);
     }
     handNumber = data.handNumber || 1;
     roundNumber = data.roundNumber || 1;
-    setNumber = data.setNumber || 1;
+    matchNumber = data.matchNumber || 1;
     lastWinnerSeat = data.lastWinnerSeat;
     board = Array.isArray(data.board) ? data.board : [];
     boneyard = new Array(data.boneyardCount || 0).fill(null);
@@ -5462,7 +5501,7 @@
     setupPlayers(false, false);
     handNumber = 1;
     roundNumber = 1;
-    setNumber = 1;
+    matchNumber = 1;
     lastWinnerSeat = null;
     matchInProgress = false;
     roundResult = null;
@@ -5482,8 +5521,8 @@
   // ===================== Eventos =====================
   function hasMatchToLose() {
     if (onlineRole !== null) return false;
-    return roundActive || Boolean(roundResult) || matchInProgress || handNumber > 1 || roundNumber > 1 || setNumber > 1 ||
-      scores.some(s => s > 0) || roundWins.some(s => s > 0) || setWins.some(s => s > 0);
+    return roundActive || Boolean(roundResult) || matchInProgress || handNumber > 1 || roundNumber > 1 || matchNumber > 1 ||
+      scores.some(s => s > 0) || handWins.some(s => s > 0) || roundWins.some(s => s > 0) || matchWins.some(s => s > 0);
   }
 
   async function cycleMode() {
@@ -5514,7 +5553,7 @@
     roundModalOpen = false;
     handNumber = 1;
     roundNumber = 1;
-    setNumber = 1;
+    matchNumber = 1;
     lastWinnerSeat = null;
     matchInProgress = false;
     moveHistory = [];
@@ -5570,20 +5609,23 @@
     let restored = false;
     const pr = store.progress;
     if (pr && MODE_ORDER.includes(pr.mode) && Array.isArray(pr.scores) &&
+        Array.isArray(pr.handWins) && Array.isArray(pr.roundWins) && Array.isArray(pr.matchWins) &&
         Number.isInteger(pr.handNumber) && pr.handNumber >= 1 && pr.handNumber <= 99 &&
         Number.isInteger(pr.roundNumber) && pr.roundNumber >= 1 && pr.roundNumber <= 99 &&
-        Number.isInteger(pr.setNumber) && pr.setNumber >= 1 && pr.setNumber <= 99 &&
-        (pr.handNumber >= 2 || pr.roundNumber >= 2 || pr.setNumber >= 2) &&
-        pr.scores.length === teamCountForMode(pr.mode)) {
+        Number.isInteger(pr.matchNumber) && pr.matchNumber >= 1 && pr.matchNumber <= 9999 &&
+        (pr.handNumber >= 2 || pr.roundNumber >= 2 || pr.matchNumber >= 2) &&
+        pr.scores.length === teamCountForMode(pr.mode) &&
+        pr.handWins.length === teamCountForMode(pr.mode)) {
       const tc = teamCountForMode(pr.mode);
       mode = pr.mode;
       setupPlayers(false, false);
       scores = pr.scores.map(n => Number(n) || 0);
+      handWins = validTallyArray(pr.handWins, tc) || new Array(tc).fill(0);
       roundWins = validTallyArray(pr.roundWins, tc) || new Array(tc).fill(0);
-      setWins = validTallyArray(pr.setWins, tc) || new Array(tc).fill(0);
+      matchWins = validTallyArray(pr.matchWins, tc) || new Array(tc).fill(0);
       handNumber = pr.handNumber;
       roundNumber = pr.roundNumber;
-      setNumber = pr.setNumber;
+      matchNumber = pr.matchNumber;
       lastWinnerSeat = (pr.lastWinnerSeat !== null && pr.lastWinnerSeat !== undefined) ? Number(pr.lastWinnerSeat) : null;
       if (lastWinnerSeat !== null && (Number.isNaN(lastWinnerSeat) || lastWinnerSeat < 0 || lastWinnerSeat >= players.length)) lastWinnerSeat = null;
       matchInProgress = true;
@@ -5712,23 +5754,24 @@
       showToast('Apenas o anfitrião pode zerar o placar.');
       return;
     }
-    const hasSomething = scores.some(s => s > 0) || matchInProgress || Boolean(roundResult) || setNumber > 1 ||
-      handNumber > 1 || roundNumber > 1 || roundWins.some(s => s > 0) || setWins.some(s => s > 0);
+    const hasSomething = scores.some(s => s > 0) || matchInProgress || Boolean(roundResult) || matchNumber > 1 ||
+      handNumber > 1 || roundNumber > 1 || handWins.some(s => s > 0) || roundWins.some(s => s > 0) || matchWins.some(s => s > 0);
     if (hasSomething) {
       const ok = await askConfirm({
         title: 'Zerar placar?',
-        desc: 'Os pontos, as rodadas e os sets do jogo atual serão zerados.',
+        desc: 'Os pontos, as mãos, as rodadas e o contador de partidas ganhas serão zerados.',
         okLabel: 'Zerar'
       });
       if (!ok) return;
     }
     const tc = teamCountForMode(mode);
     scores = new Array(tc).fill(0);
+    handWins = new Array(tc).fill(0);
     roundWins = new Array(tc).fill(0);
-    setWins = new Array(tc).fill(0);
+    matchWins = new Array(tc).fill(0);
     handNumber = 1;
     roundNumber = 1;
-    setNumber = 1;
+    matchNumber = 1;
     lastWinnerSeat = null;
     matchInProgress = false;
     store.progress = null;
@@ -5764,10 +5807,8 @@
       return;
     }
     if (!roundResult) return;
-    if (roundResult.jogoOver) {
-      startNewGame();
-    } else if (roundResult.setOver) {
-      startNewSet();
+    if (roundResult.partidaOver) {
+      startNewMatch();
     } else if (roundResult.rodadaOver) {
       startNewRound();
     } else {
@@ -5857,7 +5898,7 @@
   window.addEventListener('popstate', (e) => {
     e.preventDefault();
     history.pushState(null, '', location.href);
-    openConfirm({
+    askConfirm({
       title: 'Sair do jogo?',
       desc: 'Deseja realmente sair do jogo e voltar à tela inicial?',
       okLabel: 'Sair',
