@@ -5901,22 +5901,72 @@
 
   // ---------- Inicialização ----------
   // Intercepta tecla voltar / histórico
+  let exitingApp = false;
+
+  function isOnHomeScreen() {
+    if (onlineRole !== null || joiningInProgress) return false;
+    if (roundActive || board.length > 0 || roundResult) return false;
+    const anyModalOpen = [onlineModal, drawModal, roundModal, rulesModal, historyModal, confirmModal]
+      .some((m) => m && m.classList.contains('open'));
+    return !anyModalOpen;
+  }
+
+  function returnToHomeScreen() {
+    [onlineModal, drawModal, roundModal, rulesModal, historyModal].forEach((m) => {
+      if (m) m.classList.remove('open');
+    });
+    if (onlineRole !== null || joiningInProgress) {
+      leaveOnlineRoom(true);
+    } else if (roundActive || board.length > 0 || roundResult) {
+      resetToHome();
+    } else {
+      renderAll();
+    }
+  }
+
+  function exitApp() {
+    exitingApp = true;
+    try { window.close(); } catch (_) {}
+    try { history.back(); } catch (_) {}
+  }
+
   window.addEventListener('popstate', (e) => {
+    if (exitingApp) return;
     e.preventDefault();
-    history.pushState(null, '', location.href);
+
+    if (confirmModal.classList.contains('open')) {
+      try { history.pushState({ dominoGuard: true }, '', location.href); } catch (_) {}
+      closeConfirm(false);
+      return;
+    }
+
+    if (isOnHomeScreen()) {
+      askConfirm({
+        title: 'Sair do aplicativo?',
+        desc: 'Deseja sair do aplicativo?',
+        okLabel: 'Sair',
+        cancelLabel: 'Cancelar'
+      }).then((ok) => {
+        if (ok) {
+          exitApp();
+        } else {
+          try { history.pushState({ dominoGuard: true }, '', location.href); } catch (_) {}
+        }
+      });
+      return;
+    }
+
+    try { history.pushState({ dominoGuard: true }, '', location.href); } catch (_) {}
     askConfirm({
       title: 'Sair do jogo?',
       desc: 'Deseja realmente sair do jogo e voltar à tela inicial?',
       okLabel: 'Sair',
       cancelLabel: 'Continuar jogando'
     }).then((ok) => {
-      if (ok) {
-        if (onlineRole !== null) leaveOnlineRoom(true);
-        else resetToHome();
-      }
+      if (ok) returnToHomeScreen();
     });
   });
-  try { history.pushState(null, '', location.href); } catch (_) {}
+  try { history.pushState({ dominoGuard: true }, '', location.href); } catch (_) {}
 
   registerServiceWorker();
   boot();
