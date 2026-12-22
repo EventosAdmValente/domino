@@ -178,6 +178,19 @@
     gap: 3px;
     flex-shrink: 0;
   }
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .score-row-label {
+    font-size: 0.54rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
   .score-tally {
     display: flex;
     align-items: center;
@@ -1148,6 +1161,8 @@
     .score-label { font-size: 0.66rem; }
     .score-val { font-size: 0.88rem; }
     .score-stack { gap: 2px; }
+    .score-row { gap: 4px; }
+    .score-row-label { font-size: 0.48rem; }
     .score-tally { font-size: 0.56rem; gap: 3px; }
     .tally-chip { padding: 1px 5px; gap: 2px; }
     .tally-label { font-size: 0.5rem; }
@@ -1520,18 +1535,21 @@
     </div>
 
     <div class="score-stack">
-      <div class="scoreboard" id="scoreboard">
-        <div class="score-team" id="score-team-0">
-          <span class="score-label" id="label-team-0">Você</span>
-          <span class="score-val" id="val-team-0">0</span>
-        </div>
-        <span class="score-sep">×</span>
-        <div class="score-team" id="score-team-1">
-          <span class="score-val" id="val-team-1">0</span>
-          <span class="score-label" id="label-team-1">Bot</span>
+      <div class="score-row" title="Pontos da rodada (acumulados até o fim da partida)">
+        <span class="score-row-label">Rodada</span>
+        <div class="scoreboard" id="scoreboard">
+          <div class="score-team" id="score-team-0">
+            <span class="score-label" id="label-team-0">Você</span>
+            <span class="score-val" id="val-team-0">0</span>
+          </div>
+          <span class="score-sep">×</span>
+          <div class="score-team" id="score-team-1">
+            <span class="score-val" id="val-team-1">0</span>
+            <span class="score-label" id="label-team-1">Bot</span>
+          </div>
         </div>
       </div>
-      <div class="score-tally" id="score-tally" aria-label="Rodadas e partidas ganhas"></div>
+      <div class="score-tally" id="score-tally" aria-label="Placar da partida (rodadas ganhas)" title="Rodadas ganhas na partida — quem chegar a 3 vence"></div>
     </div>
 
     <div class="header-actions">
@@ -1711,7 +1729,7 @@
       <li><strong>Compra:</strong> nos modos 2 e 3 jogadores, quem não tem jogada compra do monte até poder jogar ou o monte acabar; ninguém é obrigado a passar com o monte cheio.</li>
       <li><strong>Modos:</strong> 2, 3 ou 4 jogadores individuais ou 2 duplas. No modo online você escolhe se completa lugares vazios com Bot e se ativa o tempo de 30s por jogada (quem estourar joga ou passa automaticamente).</li>
       <li><strong>Bot:</strong> use o botão <em>Nível</em> no topo para alternar entre Fácil, Médio e Difícil.</li>
-      <li><strong>Placar:</strong> no cabeçalho, o placar principal mostra os <strong>pontos</strong> da partida atual; logo abaixo ficam <strong>Rodadas</strong> (rodadas ganhas na partida atual) e <strong>Partidas</strong> (total de partidas ganhas, salvo neste dispositivo). O botão <em>Zerar placar</em> reinicia os dois contadores.</li>
+      <li><strong>Placar:</strong> no cabeçalho, <em>Rodada</em> mostra os pontos acumulados e <em>Partida</em> mostra quantas rodadas cada jogador/dupla venceu (quem chegar a 3 rodadas vence a partida). O botão <em>Zerar placar</em> reinicia os dois contadores.</li>
       <li><strong>Histórico:</strong> o botão <em>Histórico</em> no painel da mão mostra todas as jogadas, compras e passes da rodada atual.</li>
       <li><strong>Mão organizada:</strong> suas peças ficam agrupadas pelo maior número possível de peças com o mesmo número lado a lado, da menor para a maior, alinhadas pelo topo; as peças são giradas 180° quando necessário para os números iguais ficarem do mesmo lado. Na mão todas ficam na vertical (buchas inclusive); na mesa, as buchas (peças iguais, como 6|6) ficam sempre na transversal.</li>
       <li><strong>Seu nome:</strong> o nome digitado na tela inicial fica salvo neste dispositivo (navegador) e é usado nas salas online; você pode alterá-lo quando quiser.</li>
@@ -3535,8 +3553,7 @@
       }
       return chip;
     };
-    scoreTallyEl.appendChild(makeChip('Rodadas', roundWins));
-    scoreTallyEl.appendChild(makeChip('Partidas', matchWins));
+    scoreTallyEl.appendChild(makeChip('Partida', roundWins));
   }
 
   function renderOpponents() {
