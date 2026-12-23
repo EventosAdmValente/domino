@@ -3648,13 +3648,46 @@
       roundBanner.hidden = true;
     }
 
-    // Modal de resumo: apenas nome de quem ganhou e os pontos que fez
+    // Modal de resumo: nome de quem ganhou, pontos e as peças de cada jogador
     if (hasResult && roundModalOpen) {
       const r = roundResult;
       modalTitle.textContent = r.finalTitle;
       modalDesc.textContent = r.finalDesc;
       modalSummary.innerHTML = '';
-      modalSummary.style.display = 'none';
+      modalSummary.style.display = '';
+
+      r.perPlayer.forEach(pl => {
+        const row = document.createElement('div');
+        row.className = 'summary-row' + (r.winningTeam !== null && pl.team === r.winningTeam ? ' winner' : '');
+        const left = document.createElement('div');
+        left.className = 'summary-left';
+        const strong = document.createElement('strong');
+        strong.textContent = pl.name;
+        left.appendChild(strong);
+        const meta = document.createElement('span');
+        meta.className = 'summary-name-meta';
+        meta.textContent = `(${pl.sum} pts${mode === '2v2' ? ` · ${getTeamDisplay(pl.team)}` : ''})`;
+        left.appendChild(meta);
+        const right = document.createElement('div');
+        right.className = 'mini-tiles-row';
+        if (pl.tiles.length === 0) {
+          const badge = document.createElement('span');
+          badge.className = 'pip-chip';
+          badge.style.background = 'var(--gold)';
+          badge.textContent = 'BATEU';
+          right.appendChild(badge);
+        } else {
+          pl.tiles.forEach(t => {
+            const chip = document.createElement('span');
+            chip.className = 'pip-chip';
+            chip.textContent = `${t.a}|${t.b}`;
+            right.appendChild(chip);
+          });
+        }
+        row.appendChild(left);
+        row.appendChild(right);
+        modalSummary.appendChild(row);
+      });
 
       roundModal.classList.add('open');
       const isGuest = onlineRole === 'guest';
