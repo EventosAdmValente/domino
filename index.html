@@ -3640,18 +3640,6 @@
       modalDesc.textContent = r.finalDesc;
       modalSummary.innerHTML = '';
 
-      if (r.reason === 'trancado') {
-        const totals = document.createElement('div');
-        totals.className = 'summary-totals';
-        r.teamLines.forEach(l => {
-          const chip = document.createElement('span');
-          chip.className = 'summary-total-chip' + (r.winningTeam === l.team ? ' winner' : '');
-          chip.textContent = `${l.name}: ${l.handSum} pts em mãos`;
-          totals.appendChild(chip);
-        });
-        modalSummary.appendChild(totals);
-      }
-
       r.perPlayer.forEach(pl => {
         const row = document.createElement('div');
         row.className = 'summary-row' + (r.winningTeam !== null && pl.team === r.winningTeam ? ' winner' : '');
@@ -3684,42 +3672,6 @@
         row.appendChild(right);
         modalSummary.appendChild(row);
       });
-
-      if (!r.rodadaOver) {
-        const scoreChips = document.createElement('div');
-        scoreChips.className = 'summary-totals';
-        (r.handWinLines || []).forEach(l => {
-          const chip = document.createElement('span');
-          chip.className = 'summary-total-chip' + (r.winningTeam === l.team ? ' winner' : '');
-          chip.textContent = `${l.name}: ${l.hands} mão${l.hands === 1 ? '' : 's'} na rodada`;
-          scoreChips.appendChild(chip);
-        });
-        r.teamLines.forEach(l => {
-          const chip = document.createElement('span');
-          chip.className = 'summary-total-chip';
-          chip.textContent = `${l.name}: ${l.score} pt${l.score === 1 ? '' : 's'}`;
-          scoreChips.appendChild(chip);
-        });
-        modalSummary.appendChild(scoreChips);
-      } else {
-        const tallyChips = document.createElement('div');
-        tallyChips.className = 'summary-totals';
-        const mk = (text, cls) => {
-          const chip = document.createElement('span');
-          chip.className = 'summary-total-chip' + (cls ? ` ${cls}` : '');
-          chip.textContent = text;
-          tallyChips.appendChild(chip);
-        };
-        if (r.partidaOver) {
-          (r.roundWinLines || []).forEach(l => mk(`${l.name}: ${l.rounds} rodada${l.rounds === 1 ? '' : 's'} na partida`, r.partidaChamps && r.partidaChamps[0] === l.team ? 'winner' : ''));
-          (r.matchWinLines || []).forEach(l => mk(`${l.name}: ${l.matches} partida${l.matches === 1 ? '' : 's'} ganha${l.matches === 1 ? '' : 's'}`, r.partidaChamps && r.partidaChamps[0] === l.team ? 'winner' : ''));
-        } else {
-          (r.handWinLines || []).forEach(l => mk(`${l.name}: ${l.hands} mão${l.hands === 1 ? '' : 's'} na rodada`, r.rodadaChamps && r.rodadaChamps[0] === l.team ? 'winner' : ''));
-          (r.roundWinLines || []).forEach(l => mk(`${l.name}: ${l.rounds} rodada${l.rounds === 1 ? '' : 's'} na partida`, ''));
-          (r.matchWinLines || []).forEach(l => mk(`${l.name}: ${l.matches} partida${l.matches === 1 ? '' : 's'}`, ''));
-        }
-        modalSummary.appendChild(tallyChips);
-      }
 
       roundModal.classList.add('open');
       const isGuest = onlineRole === 'guest';
