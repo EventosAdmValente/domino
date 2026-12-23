@@ -4223,7 +4223,7 @@
       ? Math.max(L * 2.4, Math.min(availW * 0.85, L * 4.4))
       : Math.max(L * 4.5, Math.min(availW * 1.1, L * 6.5));
 
-    const PIECES_PER_ROW = 5;
+    const PIECES_PER_ROW = 4;
     const piecesRowLen = PIECES_PER_ROW * (L + GAP);
 
     const placed = [];
@@ -4231,6 +4231,7 @@
     let cy = 0;
     let dir = 1; // 1 = esquerda->direita, -1 = direita->esquerda
     let rowLen = 0;
+    let numInRow = 0;
     let turning = false; // logo após posicionar uma peça vertical conectora
 
     for (let i = 0; i < board.length; i++) {
@@ -4239,7 +4240,7 @@
 
       const isEnd = (i === 0 || i === board.length - 1);
       const prevPlaced = placed.length > 0 ? placed[placed.length - 1] : null;
-      const wantTurn = !isEnd && !turning && !isDouble && (!prevPlaced || !prevPlaced.entry.isDouble) && rowLen >= Math.min(maxRowLen, piecesRowLen);
+      const wantTurn = !isEnd && !turning && !isDouble && (!prevPlaced || !prevPlaced.entry.isDouble) && (numInRow >= PIECES_PER_ROW || rowLen >= maxRowLen);
 
       if (wantTurn) {
         const w = U;
@@ -4258,6 +4259,7 @@
         cy = y + h + GAP;
         dir = -dir;
         rowLen = 0;
+        numInRow = 0;
         turning = true;
         continue;
       }
@@ -4282,6 +4284,7 @@
         cx = dir === 1 ? (x + w + GAP) : (x - GAP);
         cy = prev.y + prev.h + GAP + h / 2;
         rowLen = w + GAP;
+        numInRow = 1;
         turning = false;
         continue;
       }
@@ -4309,6 +4312,7 @@
 
       placed.push({ entry, x, y, w, h, orientation, valA, valB, dirAtTile: dir });
       rowLen += w + GAP;
+      numInRow++;
     }
 
     // Caixa delimitadora
