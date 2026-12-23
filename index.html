@@ -3287,9 +3287,19 @@
     const nextOppPassed = nextOppSeat >= 0 ? passedSuits[nextOppSeat] : null;
     const partnerPassed = partnerSeat >= 0 ? passedSuits[partnerSeat] : null;
 
+    const myPipSum = pipSum(hand);
     let best = null;
     moves.forEach(m => {
       const tile = m.tile;
+      if (hand.length === 1) {
+        const isDbl = tile.a === tile.b;
+        const fitsBoth = openEnds && openEnds.left !== openEnds.right &&
+          (tile.a === openEnds.left || tile.b === openEnds.left) &&
+          (tile.a === openEnds.right || tile.b === openEnds.right);
+        const winScore = 1000 + (isDbl ? 30 : (fitsBoth ? 20 : 10));
+        if (!best || winScore > best.score) best = { tile, side: m.side, score: winScore };
+        return;
+      }
       const pipWeight = anyOppThreat ? 1.55 : 1.15;
       let score = (tile.a + tile.b) * pipWeight;
       if (tile.a === tile.b) score += 5;
@@ -3301,6 +3311,11 @@
         score -= risk * 2.4;
         if (risk === 0) score += threat ? 14 : 6;
         else if (threat) score -= risk * 1.5;
+
+        // Trancar o jogo estrategicamente quando a mão está leve
+        if (m.newEnd === keptEnd && risk === 0 && own <= 1 && myPipSum <= 18) {
+          score += 10;
+        }
 
         // Aproveita os naipes em que o próximo adversário já passou
         if (nextOppPassed) {
@@ -4350,23 +4365,25 @@
       if (p.y + p.h > maxY) maxY = p.y + p.h;
     });
 
-    const basePad = 54;
-    const rawW = (maxX - minX) + basePad * 2;
-    const rawH = (maxY - minY) + basePad * 2;
+    const rawSpanW = Math.max(1, maxX - minX);
+    const rawSpanH = Math.max(1, maxY - minY);
+    const padPx = isNarrow ? 34 : 42;
+    const availInnerW = Math.max(80, availW - padPx * 2);
+    const availInnerH = Math.max(80, availH - padPx * 2);
 
     // Auto-escala para caber no tabuleiro sem cortes (com scroll de segurança em .board-scroll).
     // Em vez de aplicar transform: scale (que borrava as bolinhas), já posicionamos e
     // dimensionamos tudo em pixels finais, para as peças serem desenhadas nítidas.
-    const scaleX = availW / rawW;
-    const scaleY = availH / rawH;
+    const scaleX = availInnerW / rawSpanW;
+    const scaleY = availInnerH / rawSpanH;
     const scale = Math.min(1.15, Math.max(0.2, Math.min(scaleX, scaleY)));
     const sc = (v) => Math.round(v * scale * 100) / 100;
     const tw = Math.max(24, sc(42));
     const th = Math.max(24, sc(32));
     const tGap = Math.max(4, sc(6));
-    const pad = Math.max(basePad, Math.ceil((tw + tGap + 4) / scale));
-    const totalW = (maxX - minX) + pad * 2;
-    const totalH = (maxY - minY) + pad * 2;
+    const pad = Math.max(padPx / scale, Math.ceil((tw + tGap + 4) / scale));
+    const totalW = rawSpanW + pad * 2;
+    const totalH = rawSpanH + pad * 2;
 
     boardStage.style.width = `${sc(totalW)}px`;
     boardStage.style.height = `${sc(totalH)}px`;
