@@ -1743,8 +1743,8 @@
     <h2 id="rules-modal-title">Regras do Dominó</h2>
     <ul class="rules-list">
       <li><strong>28 peças:</strong> de 0|0 (branco) até 6|6 (sena). Cada jogador recebe 7 peças.</li>
-      <li><strong>Mão, rodada e partida:</strong> cada <strong>rodada</strong> tem <strong>5 mãos</strong> (vence imediatamente quem ganhar <strong>3 mãos</strong>); cada <strong>partida</strong> tem <strong>3 rodadas</strong> (vence quem ganhar <strong>2 rodadas</strong>). O jogo mantém um <strong>contador contínuo de partidas ganhas</strong>.</li>
-      <li><strong>Empates, pontos e prorrogação:</strong> se após as 5 mãos da rodada ninguém tiver 3 vitórias, vence quem tiver <strong>mais pontos</strong> (batida simples +1, duas pontas +2, bucha +3); se empatar nos pontos, desempata por <strong>mãos ganhas</strong>. Só se continuar empatado (ou 0 pontos) entra mão extra, uma a uma, até desempatar ou alguém chegar a 3 mãos. Na partida, se após 3 rodadas ninguém tiver 2 vitórias, entra rodada extra até alguém chegar a 2.</li>
+      <li><strong>Mão, rodada e partida:</strong> cada <strong>rodada</strong> tem <strong>5 mãos</strong>. Vence a rodada na hora quem <strong>bater de bucha</strong>, quem <strong>bater nas duas pontas já tendo 1 ponto</strong> ou quem ganhar <strong>3 mãos</strong>. Cada <strong>partida</strong> tem <strong>3 rodadas</strong> (vence quem ganhar <strong>2 rodadas</strong>). O jogo mantém um <strong>contador contínuo de partidas ganhas</strong>.</li>
+      <li><strong>Empates, pontos e prorrogação:</strong> batida simples vale <strong>+1 ponto</strong>, duas pontas <strong>+2 pontos</strong> e bucha <strong>+3 pontos</strong>. Se após as 5 mãos ninguém tiver vencido, vence quem tiver <strong>mais pontos</strong>; se empatar nos pontos, desempata por <strong>mãos ganhas</strong>. Só se continuar empatado (ou 0 pontos) entra mão extra, uma a uma, até desempatar ou alguém chegar a 3 mãos. Na partida, se após 3 rodadas ninguém tiver 2 vitórias, entra rodada extra até alguém chegar a 2.</li>
       <li><strong>Início:</strong> é feito um sorteio de peças no início do jogo (a maior soma começa a primeira mão). Nas mãos seguintes, quem venceu a mão anterior recomeça; o vencedor da rodada começa a rodada seguinte e o vencedor da partida começa a próxima partida, sem novo sorteio.</li>
       <li><strong>Como jogar:</strong> clique ou toque em uma peça destacada (também funciona com Tab + Enter). Se ela encaixar nas duas pontas diferentes, escolha a ponta nos botões do painel ou na mesa.</li>
       <li><strong>Batida e pontuação da mão:</strong> quem ficar sem peças primeiro vence a mão. Batida simples vale <strong>+1 ponto</strong>; se a peça encaixar <strong>nas duas pontas</strong>, vale <strong>+2 pontos</strong>; se bater com uma <strong>peça dupla (bucha)</strong>, vale <strong>+3 pontos</strong>. Os pontos decidem a rodada caso ninguém chegue a 3 mãos ganhas até a 5ª mão. A última peça jogada fica destacada no tabuleiro; use <em>Ver resultado</em> para abrir o resumo antes de seguir.</li>
@@ -3431,6 +3431,7 @@
       }
     }
 
+    const prevTeamScore = winningTeam !== null ? (scores[winningTeam] || 0) : 0;
     if (winningTeam !== null) {
       scores[winningTeam] = (scores[winningTeam] || 0) + gained;
       handWins[winningTeam] = (handWins[winningTeam] || 0) + 1;
@@ -3440,11 +3441,10 @@
     // - Mão: batida simples = +1 ponto; encaixe nas duas pontas = +2 pontos;
     //   batida com peça dupla (bucha) = +3 pontos; trancado = +1 para menor soma
     //   (empate não pontua).
-    // - Rodada: 5 mãos; vence imediatamente quem ganhar 3 mãos. Se após as 5 mãos
-    //   ninguém tiver 3 vitórias, vence quem tiver mais pontos (batida simples +1,
-    //   duas pontas +2, bucha +3; desempate: mais mãos ganhas).
-    //   Só se continuar empatado (ou 0 pontos) entram mãos extras até desempatar
-    //   ou alguém chegar a 3 mãos.
+    // - Rodada: vence imediatamente quem bater de bucha, quem bater nas duas pontas
+    //   já tendo 1 ponto ou quem ganhar 3 mãos. Após as 5 mãos, vence quem tiver mais
+    //   pontos (desempate: mais mãos ganhas); se continuar empatado (ou 0 pontos),
+    //   entram mãos extras até desempatar ou alguém chegar a 3 mãos.
     // - Partida: 3 rodadas; vence quem ganhar 2 rodadas. Se houver empate na liderança
     //   (após 3 rodadas ninguém tiver 2 vitórias), entram rodadas extras até alguém chegar a 2.
     // - Contador contínuo de partidas ganhas (matchWins).
@@ -3452,8 +3452,16 @@
     const maxScore = Math.max(...scores);
     let rodadaOver = false;
     let rodadaChamps = [];
-    let rodadaDecidedBy = ''; // '' | 'maos3' | 'pontos' | 'maos'
-    if (maxHandWins >= HAND_WINS_NEEDED) {
+    let rodadaDecidedBy = ''; // '' | 'bucha' | 'duasPontas' | 'maos3' | 'pontos' | 'maos'
+    if (reason === 'batida' && isBucha) {
+      rodadaOver = true;
+      rodadaChamps = [winningTeam];
+      rodadaDecidedBy = 'bucha';
+    } else if (reason === 'batida' && doubleEnd && prevTeamScore >= 1) {
+      rodadaOver = true;
+      rodadaChamps = [winningTeam];
+      rodadaDecidedBy = 'duasPontas';
+    } else if (maxHandWins >= HAND_WINS_NEEDED) {
       rodadaOver = true;
       rodadaChamps = [handWins.indexOf(maxHandWins)];
       rodadaDecidedBy = 'maos3';
@@ -3514,53 +3522,58 @@
       const w = players[winnerSeat];
       const wt = lastWinningTile;
       bannerTitle = `${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!`;
-      bannerDesc = `A última peça jogada está destacada na mesa. ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${batidaReason}${endedText}.`;
+      bannerDesc = '';
       const histNote = isBucha
-        ? ' Bateu de bucha (peça dupla): +3 pontos.'
-        : (doubleEnd ? ' Bateu nas duas pontas: +2 pontos.' : ' +1 ponto.');
+        ? ' Bateu de bucha (peça dupla): +3 pontos e venceu a rodada na hora.'
+        : (doubleEnd
+          ? (prevTeamScore >= 1 ? ' Bateu nas duas pontas: +2 pontos e, como já tinha 1 ponto, venceu a rodada.' : ' Bateu nas duas pontas: +2 pontos.')
+          : ' +1 ponto.');
       addHistory(`${w.name} bateu${wt ? ` com ${wt.a}|${wt.b}` : ''}!${histNote}`, 'round');
     } else if (winningTeam !== null) {
-      bannerTitle = 'Jogo trancado!';
-      bannerDesc = `Ninguém tinha peça que encaixasse. Contagem em mãos — ${sumsText}. Menor soma: ${getTeamDisplay(winningTeam)} (+${gained} ponto${partidaOver ? '; fim da partida' : (rodadaOver ? '; fim da rodada' : '')}).`;
+      bannerTitle = `${getTeamDisplay(winningTeam)} ganhou a mão!`;
+      bannerDesc = '';
       addHistory(`Jogo trancado — menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts). +1 ponto.`, 'round');
     } else {
       bannerTitle = 'Jogo trancado — empate!';
-      bannerDesc = `Ninguém tinha peça que encaixasse. Contagem em mãos — ${sumsText}. Empate na menor soma (${minSum} pts): ninguém pontua.`;
+      bannerDesc = '';
       addHistory(`Jogo trancado — empate na menor soma (${minSum} pts).`, 'round');
     }
 
     const handLabel = handNumber > HANDS_PER_ROUND ? `Mão ${handNumber} (prorrogação)` : `Mão ${handNumber}`;
     const roundLabel = roundNumber > ROUNDS_PER_MATCH ? `Rodada ${roundNumber} (prorrogação)` : `Rodada ${roundNumber}`;
 
+    // Resumo curto: nome de quem ganhou + pontos que fez. Nos casos de bucha e
+    // duas pontas (com 1 ponto prévio), explica por que venceu a rodada na hora.
     let finalTitle = '';
     let finalDesc = '';
-    if (partidaOver) {
-      finalTitle = `${getTeamDisplay(partidaChamps[0])} venceu a partida!`;
-      const extraRoundNote = roundNumber > ROUNDS_PER_MATCH ? ` A partida foi decidida na ${roundNumber}ª rodada (prorrogação).` : '';
-      const extraHandNote = handNumber > HANDS_PER_ROUND ? ` A rodada final foi decidida na ${handNumber}ª mão (prorrogação).` : '';
-      const decidedNote = rodadaDecidedBy === 'pontos'
-        ? ` Rodada final decidida nos pontos (${pointsText}).`
-        : (rodadaDecidedBy === 'maos' ? ` Rodada final decidida no desempate de mãos (${handWinsText}).` : '');
-      finalDesc = `Placar da partida (rodadas): ${roundWinsText} — após ${roundNumber} rodada${roundNumber === 1 ? '' : 's'}.${extraRoundNote}${extraHandNote}${decidedNote} Partidas ganhas: ${matchWinsText}.`;
-    } else if (rodadaOver) {
-      finalTitle = `${getTeamDisplay(rodadaChamps[0])} venceu a rodada!`;
-      const extraHandNote = handNumber > HANDS_PER_ROUND ? ` A rodada foi decidida na ${handNumber}ª mão (prorrogação).` : '';
-      if (rodadaDecidedBy === 'pontos') {
-        finalDesc = `Decidida nos pontos após ${handNumber} mão${handNumber === 1 ? '' : 's'}: ${pointsText} (mãos ganhas: ${handWinsText}).${extraHandNote} Placar da partida (rodadas): ${roundWinsText}.`;
-      } else if (rodadaDecidedBy === 'maos') {
-        finalDesc = `Empate nos pontos (${pointsText}) após ${handNumber} mão${handNumber === 1 ? '' : 's'} — desempate em mãos ganhas: ${handWinsText}.${extraHandNote} Placar da partida (rodadas): ${roundWinsText}.`;
-      } else {
-        finalDesc = `Mãos ganhas na rodada: ${handWinsText} — após ${handNumber} mão${handNumber === 1 ? '' : 's'} (pontos: ${pointsText}).${extraHandNote} Placar da partida (rodadas): ${roundWinsText}.`;
-      }
-    } else if (reason === 'batida') {
-      finalTitle = `${players[winnerSeat].name} bateu!`;
-      finalDesc = `${roundLabel} · ${handLabel}: ${getTeamDisplay(winningTeam)} ganhou ${gainedText}${batidaReason}. ${restartName} recomeça a próxima mão.`;
-    } else if (winningTeam !== null) {
-      finalTitle = 'Jogo trancado!';
-      finalDesc = `${roundLabel} · ${handLabel}: ninguém tinha peça que encaixasse. Menor soma: ${getTeamDisplay(winningTeam)} (${minSum} pts) ganhou ${gainedText}. ${restartName} recomeça a próxima mão.`;
+    if (winningTeam === null) {
+      finalTitle = 'Empate!';
+      finalDesc = 'Ninguém pontuou.';
     } else {
-      finalTitle = 'Jogo trancado — empate!';
-      finalDesc = `${roundLabel} · ${handLabel}: ninguém tinha peça que encaixasse e as menores somas empataram (${minSum} pts). Ninguém pontua. ${restartName} recomeça a próxima mão.`;
+      const winnerName = reason === 'batida' ? players[winnerSeat].name : getTeamDisplay(winningTeam);
+      finalTitle = `${winnerName} ganhou!`;
+      let reasonText;
+      if (reason === 'batida') {
+        const gTxt = `+${gained} ponto${gained === 1 ? '' : 's'}`;
+        if (isBucha) {
+          reasonText = `${gTxt} — bateu de bucha, então venceu a rodada na hora`;
+        } else if (doubleEnd) {
+          reasonText = prevTeamScore >= 1
+            ? `${gTxt} — bateu nas duas pontas e já tinha 1 ponto, então venceu a rodada`
+            : `${gTxt} — bateu nas duas pontas`;
+        } else {
+          reasonText = gTxt;
+        }
+      } else {
+        reasonText = `+${gained} ponto — menor soma nas mãos`;
+      }
+      if (partidaOver) {
+        finalDesc = `${reasonText}. Venceu a partida!`;
+      } else if (rodadaOver && rodadaDecidedBy !== 'bucha' && rodadaDecidedBy !== 'duasPontas') {
+        finalDesc = `${reasonText}. Venceu a rodada!`;
+      } else {
+        finalDesc = `${reasonText}.`;
+      }
     }
 
     roundResult = {
@@ -3622,10 +3635,11 @@
   function renderRoundOverlays() {
     const hasResult = Boolean(roundResult);
 
-    // Faixa de fim de rodada (some quando o resumo abre)
+    // Faixa de fim de rodada (some quando o resumo abre): apenas quem ganhou + botão
     if (hasResult && !roundModalOpen) {
       roundBannerTitle.textContent = roundResult.bannerTitle;
-      roundBannerDesc.textContent = roundResult.bannerDesc;
+      roundBannerDesc.textContent = '';
+      roundBannerDesc.hidden = true;
       roundBanner.hidden = false;
       // Todos (inclusive convidados) podem abrir o resultado da rodada
       roundBannerBtn.hidden = false;
@@ -3634,45 +3648,13 @@
       roundBanner.hidden = true;
     }
 
-    // Modal de resumo
+    // Modal de resumo: apenas nome de quem ganhou e os pontos que fez
     if (hasResult && roundModalOpen) {
       const r = roundResult;
       modalTitle.textContent = r.finalTitle;
       modalDesc.textContent = r.finalDesc;
       modalSummary.innerHTML = '';
-
-      r.perPlayer.forEach(pl => {
-        const row = document.createElement('div');
-        row.className = 'summary-row' + (r.winningTeam !== null && pl.team === r.winningTeam ? ' winner' : '');
-        const left = document.createElement('div');
-        left.className = 'summary-left';
-        const strong = document.createElement('strong');
-        strong.textContent = pl.name;
-        left.appendChild(strong);
-        const meta = document.createElement('span');
-        meta.className = 'summary-name-meta';
-        meta.textContent = `(${pl.sum} pts${mode === '2v2' ? ` · ${getTeamDisplay(pl.team)}` : ''})`;
-        left.appendChild(meta);
-        const right = document.createElement('div');
-        right.className = 'mini-tiles-row';
-        if (pl.tiles.length === 0) {
-          const badge = document.createElement('span');
-          badge.className = 'pip-chip';
-          badge.style.background = 'var(--gold)';
-          badge.textContent = 'BATEU';
-          right.appendChild(badge);
-        } else {
-          pl.tiles.forEach(t => {
-            const chip = document.createElement('span');
-            chip.className = 'pip-chip';
-            chip.textContent = `${t.a}|${t.b}`;
-            right.appendChild(chip);
-          });
-        }
-        row.appendChild(left);
-        row.appendChild(right);
-        modalSummary.appendChild(row);
-      });
+      modalSummary.style.display = 'none';
 
       roundModal.classList.add('open');
       const isGuest = onlineRole === 'guest';
@@ -3938,7 +3920,7 @@
       if (selectedTileId !== null) return { dot: 'you', text: `Escolha em qual ponta jogar${timerText}` };
       if (playable.length > 0) return { dot: 'you', text: (board.length === 0 ? 'Sua vez — inicie a rodada' : 'Sua vez de jogar') + timerText };
       if (boneyard.length > 0) return { dot: 'you', text: `Sem encaixe — compre do monte${timerText}` };
-      return { dot: 'you', text: `Sem encaixe — passe a vez${timerText}` };
+      return { dot: 'you', text: `Sem encaixe${timerText}` };
     }
     const cur = players[currentSeat];
     if (cur && isCpuControlledSeat(currentSeat)) return { dot: 'cpu', text: `${cur.name} está pensando…${timerText}` };
@@ -4317,6 +4299,19 @@
       numInRow++;
     }
 
+    // Alvos de ponta (quando a peça selecionada encaixa nos dois lados): reserva
+    // espaço na caixa delimitadora para o tracejado não ser cortado na borda.
+    let needsLeftTarget = false;
+    let needsRightTarget = false;
+    if (roundActive && isLocalHumanTurn() && selectedTileId !== null) {
+      const selTile = players[mySeat].hand.find(t => t.id === selectedTileId);
+      if (selTile) {
+        const selSides = getValidSides(selTile);
+        needsLeftTarget = selSides.includes('left');
+        needsRightTarget = selSides.includes('right');
+      }
+    }
+
     // Caixa delimitadora
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     placed.forEach(p => {
@@ -4325,6 +4320,8 @@
       if (p.x + p.w > maxX) maxX = p.x + p.w;
       if (p.y + p.h > maxY) maxY = p.y + p.h;
     });
+    if (needsLeftTarget) minX -= 54;
+    if (needsRightTarget) maxX += 54;
 
     const rawSpanW = Math.max(1, maxX - minX);
     const rawSpanH = Math.max(1, maxY - minY);
