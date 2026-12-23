@@ -4328,7 +4328,8 @@
     // dimensionamos tudo em pixels finais, para as peças serem desenhadas nítidas.
     const scaleX = availInnerW / rawSpanW;
     const scaleY = availInnerH / rawSpanH;
-    const scale = Math.min(1.15, Math.max(0.2, Math.min(scaleX, scaleY)));
+    const minScale = isNarrow ? 0.55 : 0.45;
+    const scale = Math.min(1.15, Math.max(minScale, Math.min(scaleX, scaleY)));
     const sc = (v) => Math.round(v * scale * 100) / 100;
     const tw = Math.max(24, sc(42));
     const th = Math.max(24, sc(32));
