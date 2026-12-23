@@ -4219,7 +4219,7 @@
     const availH = Math.max(140, wrapRect.height - (isNarrow ? 52 : 64));
 
     const maxRowLen = isNarrow
-      ? Math.max(L * 2.2, Math.min(availW * 0.72, L * 3.0))
+      ? Math.max(L * 2.4, Math.min(availW * 0.85, L * 3.8))
       : Math.max(L * 4.5, Math.min(availW * 1.1, L * 8.5));
 
     const placed = [];
@@ -4318,17 +4318,16 @@
 
     const rawSpanW = Math.max(1, maxX - minX);
     const rawSpanH = Math.max(1, maxY - minY);
-    const padPx = isNarrow ? 34 : 42;
+    const padPx = isNarrow ? 20 : 28;
     const availInnerW = Math.max(80, availW - padPx * 2);
     const availInnerH = Math.max(80, availH - padPx * 2);
 
-    // Auto-escala para caber no tabuleiro sem cortes (com scroll de segurança em .board-scroll).
+    // Auto-escala para caber inteiro no tabuleiro sem rolagem nem cortes.
     // Em vez de aplicar transform: scale (que borrava as bolinhas), já posicionamos e
     // dimensionamos tudo em pixels finais, para as peças serem desenhadas nítidas.
     const scaleX = availInnerW / rawSpanW;
     const scaleY = availInnerH / rawSpanH;
-    const minScale = isNarrow ? 0.78 : 0.45;
-    const scale = Math.min(1.15, Math.max(minScale, Math.min(scaleX, scaleY)));
+    const scale = Math.min(1.15, Math.max(0.25, Math.min(scaleX, scaleY)));
     const sc = (v) => Math.round(v * scale * 100) / 100;
     const tw = Math.max(24, sc(42));
     const th = Math.max(24, sc(32));
