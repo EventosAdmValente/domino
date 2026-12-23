@@ -3,7 +3,7 @@
  * O PeerJS (online) é cacheado em tempo de execução quando disponível;
  * o jogo offline funciona sem ele.
  */
-const CACHE = 'domino-classico-v22';
+const CACHE = 'domino-classico-v23';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',
