@@ -4220,7 +4220,7 @@
     const availH = Math.max(140, wrapRect.height - (isNarrow ? 52 : 64));
 
     const maxRowLen = isNarrow
-      ? Math.max(L * 2.6, Math.min(availW * 0.95, L * 4.2))
+      ? Math.max(L * 2.2, Math.min(availW * 0.72, L * 3.0))
       : Math.max(L * 4.5, Math.min(availW * 1.1, L * 8.5));
 
     const placed = [];
@@ -4328,7 +4328,7 @@
     // dimensionamos tudo em pixels finais, para as peças serem desenhadas nítidas.
     const scaleX = availInnerW / rawSpanW;
     const scaleY = availInnerH / rawSpanH;
-    const minScale = isNarrow ? 0.55 : 0.45;
+    const minScale = isNarrow ? 0.78 : 0.45;
     const scale = Math.min(1.15, Math.max(minScale, Math.min(scaleX, scaleY)));
     const sc = (v) => Math.round(v * scale * 100) / 100;
     const tw = Math.max(24, sc(42));
