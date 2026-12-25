@@ -1607,15 +1607,6 @@
         <div class="board-stage" id="board-stage"></div>
       </div>
 
-      <div class="round-banner" id="round-banner" hidden role="status" aria-live="polite">
-        <div class="round-banner-title" id="round-banner-title"></div>
-        <div class="round-banner-desc" id="round-banner-desc"></div>
-        <div class="round-banner-actions" id="round-banner-actions">
-          <button type="button" class="btn-action btn-gold" id="round-banner-btn">Ver resultado</button>
-          <span class="round-banner-wait" id="round-banner-wait" hidden>Aguardando o anfitrião…</span>
-        </div>
-      </div>
-
       <div class="board-empty-msg" id="board-empty-msg">
         <strong>Dominó Clássico</strong>
         <span id="empty-msg-sub">Escolha um modo acima ou clique abaixo para sortear quem começa.</span>
@@ -1630,7 +1621,7 @@
       </div>
     </div>
 
-    <section class="player-dock" id="player-dock">
+    <section class="player-dock" id="player-dock" style="position:relative">
       <div class="dock-header">
         <div class="status-line">
           <span class="status-dot" id="status-dot"></span>
@@ -1639,6 +1630,14 @@
         <div class="dock-actions" id="dock-actions"></div>
       </div>
       <div class="hand-scroll" id="player-hand"></div>
+      <div class="round-banner" id="round-banner" hidden role="status" aria-live="polite">
+        <div class="round-banner-title" id="round-banner-title"></div>
+        <div class="round-banner-desc" id="round-banner-desc"></div>
+        <div class="round-banner-actions" id="round-banner-actions">
+          <button type="button" class="btn-action btn-gold" id="round-banner-btn">Ver resultado</button>
+          <span class="round-banner-wait" id="round-banner-wait" hidden>Aguardando o anfitrião…</span>
+        </div>
+      </div>
     </section>
   </main>
 </div>
@@ -3434,53 +3433,26 @@
     const prevTeamScore = winningTeam !== null ? (scores[winningTeam] || 0) : 0;
     if (winningTeam !== null) {
       scores[winningTeam] = (scores[winningTeam] || 0) + gained;
-      handWins[winningTeam] = (handWins[winningTeam] || 0) + 1;
+      handWins[winningTeam] = (handWins[winningTeam] || 0) + gained;
     }
 
     // Regras:
-    // - Mão: batida simples = +1 ponto; encaixe nas duas pontas = +2 pontos;
-    //   batida com peça dupla (bucha) = +3 pontos; trancado = +1 para menor soma
+    // - Mão: batida simples = +1; encaixe nas duas pontas = +2;
+    //   batida com peça dupla (bucha) = +3; trancado = +1 para menor soma
     //   (empate não pontua).
-    // - Rodada: vence imediatamente quem bater de bucha, quem bater nas duas pontas
-    //   já tendo 1 ponto ou quem ganhar 3 mãos. Após as 5 mãos, vence quem tiver mais
-    //   pontos (desempate: mais mãos ganhas); se continuar empatado (ou 0 pontos),
-    //   entram mãos extras até desempatar ou alguém chegar a 3 mãos.
+    // - Rodada: vence quem completar 3 mãos ganhas (se necessário, entram mãos extras
+    //   até alguém atingir 3).
     // - Partida: 3 rodadas; vence quem ganhar 2 rodadas. Se houver empate na liderança
     //   (após 3 rodadas ninguém tiver 2 vitórias), entram rodadas extras até alguém chegar a 2.
     // - Contador contínuo de partidas ganhas (matchWins).
     const maxHandWins = Math.max(...handWins);
-    const maxScore = Math.max(...scores);
     let rodadaOver = false;
     let rodadaChamps = [];
-    let rodadaDecidedBy = ''; // '' | 'bucha' | 'duasPontas' | 'maos3' | 'pontos' | 'maos'
-    if (reason === 'batida' && isBucha) {
-      rodadaOver = true;
-      rodadaChamps = [winningTeam];
-      rodadaDecidedBy = 'bucha';
-    } else if (reason === 'batida' && doubleEnd && prevTeamScore >= 1) {
-      rodadaOver = true;
-      rodadaChamps = [winningTeam];
-      rodadaDecidedBy = 'duasPontas';
-    } else if (maxHandWins >= HAND_WINS_NEEDED) {
+    let rodadaDecidedBy = ''; // '' | 'maos3'
+    if (maxHandWins >= HAND_WINS_NEEDED) {
       rodadaOver = true;
       rodadaChamps = [handWins.indexOf(maxHandWins)];
       rodadaDecidedBy = 'maos3';
-    } else if (handNumber >= HANDS_PER_ROUND && maxScore > 0) {
-      const scoreLeaders = [];
-      scores.forEach((s, tIdx) => { if (s === maxScore) scoreLeaders.push(tIdx); });
-      if (scoreLeaders.length === 1) {
-        rodadaOver = true;
-        rodadaChamps = [scoreLeaders[0]];
-        rodadaDecidedBy = 'pontos';
-      } else {
-        const bestLeaderHands = Math.max(...scoreLeaders.map(tIdx => handWins[tIdx] || 0));
-        const handLeaders = scoreLeaders.filter(tIdx => (handWins[tIdx] || 0) === bestLeaderHands);
-        if (handLeaders.length === 1) {
-          rodadaOver = true;
-          rodadaChamps = [handLeaders[0]];
-          rodadaDecidedBy = 'maos';
-        }
-      }
     }
     if (rodadaOver && rodadaChamps.length === 1) {
       roundWins[rodadaChamps[0]] = (roundWins[rodadaChamps[0]] || 0) + 1;
